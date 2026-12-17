@@ -1,24 +1,24 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: hsl(252 40% 91%);
+  --color-background: hsl(246 40% 94%);
   --color-foreground: hsl(250 32% 16%);
-  --color-card: hsl(262 48% 84%);
+  --color-card: hsl(262 46% 82%);
   --color-card-foreground: hsl(250 32% 16%);
-  --color-popover: hsl(262 48% 84%);
+  --color-popover: hsl(262 46% 82%);
   --color-popover-foreground: hsl(250 32% 16%);
   --color-primary: hsl(268 56% 50%);
   --color-primary-foreground: hsl(46 100% 86%);
-  --color-secondary: hsl(256 38% 86%);
+  --color-secondary: hsl(258 40% 80%);
   --color-secondary-foreground: hsl(250 32% 26%);
-  --color-muted: hsl(252 32% 88%);
+  --color-muted: hsl(252 34% 86%);
   --color-muted-foreground: hsl(250 16% 42%);
   --color-accent: hsl(214 80% 50%);
   --color-accent-foreground: hsl(240 60% 14%);
   --color-destructive: hsl(0 72% 51%);
   --color-destructive-foreground: hsl(0 0% 100%);
-  --color-border: hsl(248 28% 84%);
-  --color-input: hsl(248 28% 84%);
+  --color-border: hsl(268 32% 66%);
+  --color-input: hsl(268 32% 66%);
   --color-ring: hsl(268 56% 50%);
   --color-gold: hsl(45 100% 55%);
   --color-pink: hsl(330 80% 60%);
@@ -161,9 +161,9 @@
    and a gradient ink for headings. Used across the user app. */
 @layer components {
   .glass {
-    background: linear-gradient(135deg, hsl(262 55% 84% / 0.72), hsl(230 62% 82% / 0.6));
-    border: 1px solid hsl(268 60% 72% / 0.6);
-    box-shadow: 0 10px 30px -12px hsl(268 56% 40% / 0.35), inset 0 1px 0 hsl(268 70% 90% / 0.6);
+    background: linear-gradient(135deg, hsl(262 50% 79% / 0.92), hsl(232 58% 76% / 0.9));
+    border: 1px solid hsl(268 52% 56% / 0.6);
+    box-shadow: 0 10px 26px -10px hsl(268 56% 30% / 0.5), inset 0 1px 0 hsl(268 70% 88% / 0.7);
     backdrop-filter: blur(14px) saturate(140%);
     -webkit-backdrop-filter: blur(14px) saturate(140%);
   }
