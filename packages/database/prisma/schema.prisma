@@ -126,15 +126,20 @@ model DynamicConfig {
   id          String      @id @default(uuid())
   section     CmsSection
   title       String
+  description String?
   iconUrl     String?     @map("icon_url")
   sortOrder   Int         @default(0) @map("sort_order")
   isActive    Boolean     @default(true) @map("is_active")
   metadata    Json        @default("{}")
+  parentId    String?     @map("parent_id")
+  parent      DynamicConfig?  @relation("CmsTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children    DynamicConfig[] @relation("CmsTree")
   rooms       Room[]
   gifts       Gift[]
   storeItems  StoreItem[]
 
   @@index([section, sortOrder])
+  @@index([parentId])
   @@map("dynamic_config")
 }
 

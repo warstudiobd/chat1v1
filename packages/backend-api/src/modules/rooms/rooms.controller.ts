@@ -28,8 +28,8 @@ export class RoomsController {
     return this.rooms.create(req.user.sub, b);
   }
 
-  @Get() list(@Query('categoryId') categoryId?: string) {
-    return this.rooms.list(categoryId);
+  @Get() list(@Query('categoryId') categoryId?: string, @Query('tabId') tabId?: string) {
+    return this.rooms.list(categoryId, tabId);
   }
 
   @Get(':id') get(@Param('id') id: string) {

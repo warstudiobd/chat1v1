@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Coins, Gem } from "lucide-react";
 import { api, errorMessage } from "@/lib/api";
 import { useSession } from "@/components/session";
-import type { InventoryEntry, StoreItem } from "@/lib/types";
+import type { CmsConfig, CmsRow, InventoryEntry, StoreItem } from "@/lib/types";
 import { useI18n } from "@/components/i18n-provider";
 
 type CoinPack = { id: string; usdCents: number; coins: number };
@@ -25,16 +25,27 @@ export default function ShopPage() {
   const [tab, setTab] = useState<"shop" | "bag">("shop");
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [payingPack, setPayingPack] = useState<string | null>(null);
+  const [categories, setCategories] = useState<CmsRow[]>([]);
+  const [categoryId, setCategoryId] = useState<string | null>(null);
 
   const load = useCallback(() => {
-    api<StoreItem[]>("/api/store/items").then(setItems).catch((err) => setMessage({ ok: false, text: errorMessage(err) }));
+    const qs = categoryId ? `?categoryId=${encodeURIComponent(categoryId)}` : "";
+    api<StoreItem[]>(`/api/store/items${qs}`)
+      .then(setItems)
+      .catch((err) => setMessage({ ok: false, text: errorMessage(err) }));
     api<InventoryEntry[]>("/api/store/bag").then(setBag).catch(() => undefined);
-  }, []);
+  }, [categoryId]);
 
   useEffect(() => {
     load();
-    api<CoinPack[]>("/api/payments/coin-packs").then(setPacks).catch(() => setPacks([]));
   }, [load]);
+
+  useEffect(() => {
+    api<CmsConfig>("/api/cms/config?section=STORE_CAT")
+      .then((cfg) => setCategories(cfg.STORE_CAT ?? []))
+      .catch(() => setCategories([]));
+    api<CoinPack[]>("/api/payments/coin-packs").then(setPacks).catch(() => setPacks([]));
+  }, []);
 
   const buy = async (item: StoreItem) => {
     setMessage(null);
@@ -133,29 +144,55 @@ export default function ShopPage() {
             </div>
           </section>
 
-          {/* Store items */}
+          {/* Store categories (real rows from the CMS) */}
           <section className="mt-6">
-            <div className="grid grid-cols-2 gap-3">
+            {categories.length > 0 && (
+              <div className="no-scrollbar -mx-5 mb-4 flex gap-2 overflow-x-auto px-5">
+                <TabPill active={!categoryId} onClick={() => setCategoryId(null)} label={t("all")} />
+                {categories.map((c) => (
+                  <TabPill key={c.id} active={categoryId === c.id} onClick={() => setCategoryId(c.id)} label={c.title} />
+                ))}
+              </div>
+            )}
+            {categoryId && categories.find((c) => c.id === categoryId)?.description && (
+              <p className="mb-4 text-sm text-muted-foreground">
+                {categories.find((c) => c.id === categoryId)?.description}
+              </p>
+            )}
+
+            <ul className="grid gap-3">
               {items.map((item, i) => (
-                <div key={item.id} className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
-                  <div className={`flex aspect-[5/4] items-center justify-center bg-gradient-to-br ${ART[i % ART.length]}`}>
-                    <Gem className="h-8 w-8 text-primary/70" />
+                <li key={item.id} className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+                  <div className="flex gap-3 p-3">
+                    <div className={`flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br ${ART[i % ART.length]}`}>
+                      {item.previewUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={item.previewUrl} alt="" className="h-full w-full object-cover" />
+                      ) : (
+                        <Gem className="h-7 w-7 text-primary/70" />
+                      )}
+                    </div>
+                    <div className="flex min-w-0 flex-1 flex-col">
+                      <p className="truncate text-sm font-semibold text-card-foreground">{item.name}</p>
+                      <div className="mt-1 flex flex-wrap gap-1.5 text-[10px] font-medium text-muted-foreground">
+                        <span className="rounded-full bg-secondary px-2 py-0.5">{item.itemType.replace(/_/g, " ").toLowerCase()}</span>
+                        {item.tier != null && <span className="rounded-full bg-secondary px-2 py-0.5">Tier {item.tier}</span>}
+                        <span className="rounded-full bg-secondary px-2 py-0.5">{t("days", { n: item.durationDays })}</span>
+                        {item.animationType && item.animationType !== "AUTO" && (
+                          <span className="rounded-full bg-secondary px-2 py-0.5">{item.animationType}</span>
+                        )}
+                      </div>
+                      <button
+                        onClick={() => buy(item)}
+                        className="mt-auto self-start rounded-full bg-primary px-4 py-1.5 text-xs font-semibold text-primary-foreground"
+                      >
+                        {item.priceCoins.toLocaleString()} {t("coins")}
+                      </button>
+                    </div>
                   </div>
-                  <div className="p-3">
-                    <p className="truncate text-sm font-semibold text-card-foreground">{item.name}</p>
-                    <p className="truncate text-[11px] text-muted-foreground">
-                      {item.itemType.replace("_", " ").toLowerCase()} · {t("days", { n: item.durationDays })}
-                    </p>
-                    <button
-                      onClick={() => buy(item)}
-                      className="mt-2.5 w-full rounded-full bg-primary py-1.5 text-xs font-semibold text-primary-foreground"
-                    >
-                      {item.priceCoins} {t("coins")}
-                    </button>
-                  </div>
-                </div>
+                </li>
               ))}
-            </div>
+            </ul>
             {items.length === 0 && <p className="py-10 text-center text-sm text-muted-foreground">{t("noItems")}</p>}
           </section>
         </>
@@ -184,5 +221,18 @@ export default function ShopPage() {
         </ul>
       )}
     </main>
+  );
+}
+
+function TabPill({ active, onClick, label }: { active: boolean; onClick: () => void; label: string }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`whitespace-nowrap rounded-full px-4 py-1.5 text-sm font-medium transition ${
+        active ? "bg-primary text-primary-foreground shadow-sm" : "border border-border bg-card text-muted-foreground"
+      }`}
+    >
+      {label}
+    </button>
   );
 }

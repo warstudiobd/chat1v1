@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, Mic } from "lucide-react";
+import { Lock, Mic, Plus, Users } from "lucide-react";
 import { api, errorMessage } from "@/lib/api";
 import { useSession } from "@/components/session";
 import { useI18n } from "@/components/i18n-provider";
@@ -15,8 +15,10 @@ export default function HomePage() {
   const { t } = useI18n();
   const { user } = useSession();
   const router = useRouter();
-  const [cms, setCms] = useState<CmsConfig>({});
-  const [tab, setTab] = useState<string | null>(null);
+  const [cms, setCms] = useState<CmsConfig | null>(null);
+  const [cmsError, setCmsError] = useState<string | null>(null);
+  const [tabId, setTabId] = useState<string | null>(null);
+  const [subId, setSubId] = useState<string | null>(null);
   const [rooms, setRooms] = useState<RoomSummary[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
@@ -24,24 +26,39 @@ export default function HomePage() {
   useEffect(() => {
     api<CmsConfig>("/api/cms/config")
       .then(setCms)
-      .catch((err) => setError(errorMessage(err)));
+      .catch((err) => setCmsError(errorMessage(err)));
   }, []);
 
+  const tabs = useMemo(() => cms?.HOME_TAB ?? [], [cms]);
+  const roomTags = useMemo(() => cms?.ROOM_TAG ?? [], [cms]);
+  const banners = cms?.BANNER ?? [];
+
+  // Default to the first real tab once the CMS has loaded.
+  const activeTab = tabs.find((x) => x.id === tabId) ?? tabs[0] ?? null;
+  const subTabs = activeTab ? roomTags.filter((x) => x.parentId === activeTab.id) : [];
+  const activeSub = subTabs.find((x) => x.id === subId) ?? null;
+
   const loadRooms = useCallback(() => {
-    const qs = tab ? `?categoryId=${encodeURIComponent(tab)}` : "";
+    if (!activeTab) {
+      setRooms([]);
+      return;
+    }
+    const qs = activeSub
+      ? `?categoryId=${encodeURIComponent(activeSub.id)}`
+      : `?tabId=${encodeURIComponent(activeTab.id)}`;
     api<RoomSummary[]>(`/api/rooms${qs}`)
-      .then(setRooms)
+      .then((list) => {
+        setRooms(list);
+        setError(null);
+      })
       .catch((err) => setError(errorMessage(err)));
-  }, [tab]);
+  }, [activeTab, activeSub]);
 
   useEffect(() => {
     loadRooms();
     const timer = setInterval(loadRooms, 15000);
     return () => clearInterval(timer);
   }, [loadRooms]);
-
-  const tabs = cms.HOME_TAB ?? [];
-  const banners = cms.BANNER ?? [];
 
   return (
     <main className="min-h-dvh pb-6">
@@ -68,23 +85,66 @@ export default function HomePage() {
               key={b.id}
               className="relative min-w-[280px] overflow-hidden rounded-3xl bg-gradient-to-br from-primary/90 via-primary to-accent p-5 text-sm font-medium text-primary-foreground shadow-md"
             >
-              <span className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/15" />
-              <span className="absolute -bottom-8 right-10 h-16 w-16 rounded-full bg-white/10" />
               <p className="relative">{b.title}</p>
+              {b.description && <p className="relative mt-1 text-xs opacity-90">{b.description}</p>}
             </div>
           ))}
         </section>
       )}
 
+      {cmsError && <p className="px-5 pt-3 text-sm text-destructive">{cmsError}</p>}
+
+      {/* Home tabs: real rows from the CMS */}
       <nav className="no-scrollbar mt-4 flex gap-2 overflow-x-auto px-5">
-        <TabButton active={tab === null} onClick={() => setTab(null)} label={t("all")} />
-        {tabs.map((t) => (
-          <TabButton key={t.id} active={tab === t.id} onClick={() => setTab(t.id)} label={t.title} />
+        {tabs.map((tab) => (
+          <TabButton
+            key={tab.id}
+            active={activeTab?.id === tab.id}
+            onClick={() => {
+              setTabId(tab.id);
+              setSubId(null);
+            }}
+            label={tab.title}
+          />
         ))}
       </nav>
 
+      {activeTab && (
+        <section className="px-5 pt-4">
+          <div className="rounded-3xl border border-border bg-card p-4 shadow-sm">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-base font-semibold text-card-foreground">{activeTab.title}</h2>
+                {activeTab.description && (
+                  <p className="mt-1 text-sm text-muted-foreground">{activeTab.description}</p>
+                )}
+              </div>
+              <span className="shrink-0 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground">
+                {t("viewers")}: {rooms.reduce((sum, r) => sum + r.viewerCount, 0)}
+              </span>
+            </div>
+
+            {subTabs.length > 0 && (
+              <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
+                <SubTabButton active={!activeSub} onClick={() => setSubId(null)} label={t("all")} />
+                {subTabs.map((sub) => (
+                  <SubTabButton
+                    key={sub.id}
+                    active={activeSub?.id === sub.id}
+                    onClick={() => setSubId(sub.id)}
+                    label={sub.title}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
       <div className="mt-5 flex items-center justify-between px-5">
-        <h2 className="text-base font-semibold text-foreground">{t("liveRooms")}</h2>
+        <h2 className="text-base font-semibold text-foreground">
+          {activeSub ? activeSub.title : t("liveRooms")}
+        </h2>
         <button
           onClick={() => setCreating((v) => !v)}
           className="flex items-center gap-1 rounded-full bg-foreground px-3.5 py-1.5 text-sm font-medium text-background shadow-sm"
@@ -95,7 +155,7 @@ export default function HomePage() {
 
       {creating && (
         <CreateRoomForm
-          tags={cms.ROOM_TAG ?? []}
+          tags={roomTags}
           onCreated={(id) => router.push(`/room/${id}`)}
           onError={setError}
         />
@@ -103,39 +163,79 @@ export default function HomePage() {
 
       {error && <p className="px-5 pt-3 text-sm text-destructive">{error}</p>}
 
-      <ul className="mt-3 grid grid-cols-2 gap-3 px-5">
+      <ul className="mt-3 grid gap-3 px-5">
         {rooms.map((r) => (
           <li key={r.id}>
-            <Link
-              href={`/room/${r.id}`}
-              className="block overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition active:scale-[0.98]"
-            >
-              <div className="relative flex aspect-[4/3] items-end justify-between bg-gradient-to-br from-secondary via-background to-muted p-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-card/90 text-primary shadow-sm">
-                  <Mic className="h-5 w-5" />
-                </span>
-                <span className="flex items-center gap-1 rounded-full bg-foreground/80 px-2 py-0.5 text-[11px] font-medium text-background">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
-                  {r.viewerCount}
-                </span>
-              </div>
-              <div className="p-3">
-                <p className="truncate text-sm font-semibold text-card-foreground">{r.title}</p>
-                <p className="truncate text-xs text-muted-foreground">
-                  {r.owner.username}
-                  {r.category ? ` · ${r.category.title}` : ""}
-                </p>
-              </div>
-            </Link>
+            <RoomCard room={r} />
           </li>
         ))}
-        {rooms.length === 0 && !error && (
-          <li className="col-span-2 rounded-3xl border border-dashed border-border py-12 text-center text-sm text-muted-foreground">
+        {activeTab && rooms.length === 0 && !error && (
+          <li className="rounded-3xl border border-dashed border-border py-12 text-center text-sm text-muted-foreground">
+            {t("noRooms")}
+          </li>
+        )}
+        {!activeTab && cms && (
+          <li className="rounded-3xl border border-dashed border-border py-12 text-center text-sm text-muted-foreground">
             {t("noRooms")}
           </li>
         )}
       </ul>
     </main>
+  );
+}
+
+function RoomCard({ room }: { room: RoomSummary }) {
+  const { t } = useI18n();
+  const occupied = room.occupiedSeats?.length ?? 0;
+  return (
+    <Link
+      href={`/room/${room.id}`}
+      className="flex gap-3 overflow-hidden rounded-3xl border border-border bg-card p-3 shadow-sm transition active:scale-[0.98]"
+    >
+      <div className="relative flex h-20 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-secondary via-background to-muted">
+        {room.coverUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={room.coverUrl} alt="" className="h-full w-full object-cover" />
+        ) : (
+          <Mic className="h-6 w-6 text-primary" />
+        )}
+        <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-full bg-foreground/80 px-1.5 py-0.5 text-[10px] font-medium text-background">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
+          {room.viewerCount}
+        </span>
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex items-center gap-1.5">
+          <p className="truncate text-sm font-semibold text-card-foreground">{room.title}</p>
+          {room.isLocked && <Lock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
+        </div>
+        {room.announcement && <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{room.announcement}</p>}
+        <p className="mt-auto truncate text-[11px] text-muted-foreground">
+          {room.owner.username}
+          {room.category ? ` · ${room.category.title}` : ""}
+        </p>
+        <div className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground">
+          <span className="flex items-center gap-1">
+            <Users className="h-3 w-3" />
+            {occupied}/{room.seatCount} {t("seatLabel")}
+          </span>
+          <span className="font-mono">#{room.roomUid}</span>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+function SubTabButton({ active, onClick, label }: { active: boolean; onClick: () => void; label: string }) {
+  return (
+    <button
+      onClick={onClick}
+      className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium transition ${
+        active ? "bg-accent text-accent-foreground" : "bg-background text-muted-foreground"
+      }`}
+    >
+      {label}
+    </button>
   );
 }
 

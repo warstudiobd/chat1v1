@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RoomGateway } from '../../gateways/room.gateway';
@@ -28,13 +29,23 @@ export class RoomsService {
     return room;
   }
 
-  list(categoryId?: string) {
-    return this.prisma.room.findMany({
-      where: { isLive: true, ...(categoryId ? { categoryId } : {}) },
-      orderBy: { viewerCount: 'desc' },
-      take: 50,
-      include: { category: true, owner: { select: { id: true, uid: true, username: true, avatarUrl: true } } },
-    });
+  /** Live rooms. `categoryId` = one sub-tab; `tabId` = every sub-tab under a home tab. */
+  list(categoryId?: string, tabId?: string) {
+    const where: Prisma.RoomWhereInput = { isLive: true };
+    if (categoryId) where.categoryId = categoryId;
+    else if (tabId) where.category = { parentId: tabId };
+    return this.prisma.room
+      .findMany({
+        where,
+        orderBy: { viewerCount: 'desc' },
+        take: 50,
+        include: {
+          category: true,
+          owner: { select: { id: true, uid: true, username: true, avatarUrl: true } },
+          seats: { where: { userId: { not: null } }, select: { seatIndex: true } },
+        },
+      })
+      .then((rows) => rows.map(({ seats, ...room }) => ({ ...room, occupiedSeats: seats })));
   }
 
   async get(roomId: string) {

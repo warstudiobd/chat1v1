@@ -17,6 +17,8 @@ export type CmsRow = {
   id: string;
   section: CmsSection;
   title: string;
+  description?: string | null;
+  parentId?: string | null;
   iconUrl: string | null;
   sortOrder: number;
   metadata: Record<string, unknown>;
@@ -35,7 +37,10 @@ export type RoomSummary = {
   isLive: boolean;
   isLocked: boolean;
   viewerCount: number;
+  announcement?: string | null;
   owner: { id: string; username: string; avatarUrl: string | null };
+  /** Only occupied seats are returned by the list endpoint. */
+  occupiedSeats?: { seatIndex: number }[];
   password?: string | null;
 };
 
@@ -74,6 +79,9 @@ export type StoreItem = {
   durationDays: number;
   previewUrl: string | null;
   tier: number | null;
+  categoryId?: string | null;
+  animationType?: string;
+  isActive?: boolean;
 };
 
 export type InventoryEntry = {

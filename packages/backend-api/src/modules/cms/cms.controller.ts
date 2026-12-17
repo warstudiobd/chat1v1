@@ -7,6 +7,8 @@ import { PrismaService } from '../../prisma/prisma.service';
 class CmsCreateDto {
   @IsEnum(CmsSection) section!: CmsSection;
   @IsString() title!: string;
+  @IsOptional() @IsString() description?: string;
+  @IsOptional() @IsUUID() parentId?: string;
   @IsOptional() @IsString() iconUrl?: string;
   @IsOptional() @IsInt() sortOrder?: number;
   @IsOptional() @IsBoolean() isActive?: boolean;
@@ -15,6 +17,8 @@ class CmsCreateDto {
 
 class CmsUpdateDto {
   @IsOptional() @IsString() title?: string;
+  @IsOptional() @IsString() description?: string;
+  @IsOptional() @IsUUID() parentId?: string | null;
   @IsOptional() @IsString() iconUrl?: string;
   @IsOptional() @IsInt() sortOrder?: number;
   @IsOptional() @IsBoolean() isActive?: boolean;
@@ -30,7 +34,7 @@ class ReorderDto {
 export class CmsController {
   constructor(private prisma: PrismaService) {}
 
-  /** Public: every active tab, category, and banner, grouped by section. The app loads this on start. */
+  /** Public: every active tab, category, and banner, grouped by section. Sub-tabs carry parentId. */
   @Get('api/cms/config')
   async publicConfig(@Query('section') section?: CmsSection) {
     const rows = await this.prisma.dynamicConfig.findMany({
