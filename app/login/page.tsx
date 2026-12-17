@@ -54,17 +54,17 @@ export default function LoginPage() {
 
   return (
     <main className="relative mx-auto flex min-h-dvh max-w-md flex-col justify-center overflow-hidden px-6 py-10">
-      {/* Animated pearl background (GIF). Decorative only. */}
+      {/* Battlefield background picture. Decorative only. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/images/login-bg.gif" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
-      <span className="pointer-events-none absolute inset-0 bg-background/10" />
+      <img src="/images/login-battlefield.jpg" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+      <span className="pointer-events-none absolute inset-0 bg-foreground/15" />
 
       <div className="relative text-center">
         <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-primary to-accent text-2xl font-bold text-primary-foreground shadow-lg">
           L
         </span>
-        <h1 className="mt-4 text-2xl font-semibold text-foreground">{t("appName")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t("tagline")}</p>
+        <h1 className="mt-4 text-2xl font-semibold text-white drop-shadow-lg">{t("appName")}</h1>
+        <p className="mt-1 text-sm text-white/85 drop-shadow">{t("tagline")}</p>
       </div>
 
       <div className="relative mt-8 rounded-[28px] border border-white/60 bg-card/80 p-5 shadow-xl backdrop-blur-md">
