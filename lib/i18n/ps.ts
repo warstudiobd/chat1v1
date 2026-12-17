@@ -100,5 +100,9 @@ export const ps: Messages = {
   charmLevel: "ښکلا کچه",
   idLabel: "ID {uid}",
   logOut: "وتل",
+  recharge: "ری چارج",
+  wallet: "والټ",
+  tools: "وسایل",
+  coinPacks: "د سکو بسته ګانې",
   language: "ژبه",
 };

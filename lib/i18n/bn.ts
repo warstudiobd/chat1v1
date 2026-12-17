@@ -99,5 +99,9 @@ export const bn: Messages = {
   charmLevel: "চার্ম লেভেল",
   idLabel: "আইডি {uid}",
   logOut: "লগ আউট",
+  recharge: "রিচার্জ",
+  wallet: "ওয়ালেট",
+  tools: "টুলস",
+  coinPacks: "কয়েন প্যাক",
   language: "ভাষা",
 };

@@ -99,5 +99,9 @@ export const ur: Messages = {
   charmLevel: "چارم لیول",
   idLabel: "آئی ڈی {uid}",
   logOut: "لاگ آؤٹ",
+  recharge: "ری چارج",
+  wallet: "بٹوا",
+  tools: "ٹولز",
+  coinPacks: "کوائن پیکس",
   language: "زبان",
 };

@@ -98,6 +98,10 @@ export const en = {
   charmLevel: "Charm Lv",
   idLabel: "ID {uid}",
   logOut: "Log out",
+  recharge: "Recharge",
+  wallet: "Wallet",
+  tools: "Tools",
+  coinPacks: "Coin packs",
   language: "Language",
 } as const;
 

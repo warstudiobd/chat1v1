@@ -99,5 +99,9 @@ export const fil: Messages = {
   charmLevel: "Charm Lv",
   idLabel: "ID {uid}",
   logOut: "Mag-log out",
+  recharge: "I-recharge",
+  wallet: "Wallet",
+  tools: "Mga tool",
+  coinPacks: "Mga coin pack",
   language: "Wika",
 };

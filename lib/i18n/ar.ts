@@ -99,5 +99,9 @@ export const ar: Messages = {
   charmLevel: "مستوى الجاذبية",
   idLabel: "المعرّف {uid}",
   logOut: "تسجيل الخروج",
+  recharge: "شحن",
+  wallet: "المحفظة",
+  tools: "الأدوات",
+  coinPacks: "باقات العملات",
   language: "اللغة",
 };

@@ -99,5 +99,9 @@ export const hi: Messages = {
   charmLevel: "चार्म लेवल",
   idLabel: "आईडी {uid}",
   logOut: "लॉग आउट",
+  recharge: "रिचार्ज",
+  wallet: "वॉलेट",
+  tools: "टूल्स",
+  coinPacks: "कॉइन पैक",
   language: "भाषा",
 };
