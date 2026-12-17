@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Gem, Languages, LogOut, ShoppingBag, Wallet, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Gem, Languages, LogOut, ShoppingBag, Wallet, Sparkles, BadgeCheck } from "lucide-react";
+import { api } from "@/lib/api";
+import type { InventoryEntry } from "@/lib/types";
 import { useSession } from "@/components/session";
 import { useI18n } from "@/components/i18n-provider";
 import { LOCALES, isLocale } from "@/lib/i18n";
@@ -9,6 +12,12 @@ import { LOCALES, isLocale } from "@/lib/i18n";
 export default function MePage() {
   const { user, logout } = useSession();
   const { t, locale, setLocale } = useI18n();
+  const [equipped, setEquipped] = useState<InventoryEntry[]>([]);
+  useEffect(() => {
+    api<InventoryEntry[]>("/api/store/bag")
+      .then((bag) => setEquipped(bag.filter((e) => e.isEquipped)))
+      .catch(() => setEquipped([]));
+  }, []);
   if (!user) return null;
 
   const levels = [
@@ -34,7 +43,7 @@ export default function MePage() {
             </div>
           </div>
           <div className="min-w-0">
-            <h1 className="truncate text-lg font-semibold text-foreground">{user.username}</h1>
+            <h1 className="ink-gradient truncate text-lg font-bold">{user.username}</h1>
             <span className="mt-1 inline-block rounded-full bg-secondary px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
               {t("idLabel", { uid: user.uid })}
             </span>
@@ -50,6 +59,24 @@ export default function MePage() {
             </div>
           ))}
         </div>
+      </section>
+
+      {/* Badges: equipped items from the real bag */}
+      <section className="glass mt-4 rounded-3xl p-4">
+        <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
+          <BadgeCheck className="h-4 w-4 text-accent" /> {t("myBag")}
+        </h2>
+        {equipped.length === 0 ? (
+          <p className="text-xs text-muted-foreground">{t("notEquipped")}</p>
+        ) : (
+          <ul className="flex flex-wrap gap-2">
+            {equipped.map((e) => (
+              <li key={e.id} className="rounded-full bg-primary/15 px-3 py-1 text-xs font-medium text-primary">
+                {e.item.name}
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       {/* Wallet */}
@@ -102,7 +129,7 @@ export default function MePage() {
             </span>
             {t("language")}
           </a>
-          <button onClick={logout} className="flex flex-col items-center gap-2">
+          <button onClick={logout} className="press flex flex-col items-center gap-2">
             <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-card text-destructive shadow-sm">
               <LogOut className="h-5 w-5" />
             </span>

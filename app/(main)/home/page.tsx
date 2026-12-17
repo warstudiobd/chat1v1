@@ -69,7 +69,7 @@ export default function HomePage() {
           </span>
           <div>
             <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{t("welcomeBack")}</p>
-            <h1 className="text-base font-semibold text-foreground">{user?.username}</h1>
+            <h1 className="ink-gradient text-base font-bold">{user?.username}</h1>
           </div>
         </div>
         <div className="flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground shadow-sm">
@@ -111,7 +111,7 @@ export default function HomePage() {
 
       {activeTab && (
         <section className="px-5 pt-4">
-          <div className="rounded-3xl border border-border bg-card p-4 shadow-sm">
+          <div className="glass rounded-3xl p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="text-base font-semibold text-card-foreground">{activeTab.title}</h2>
@@ -201,7 +201,7 @@ function RoomCard({ room }: { room: RoomSummary }) {
   return (
     <Link
       href={`/room/${room.id}`}
-      className="flex gap-3 overflow-hidden rounded-3xl border border-border bg-card p-3 shadow-sm transition active:scale-[0.98]"
+      className="press glass flex gap-3 overflow-hidden rounded-3xl p-3"
     >
       <div className="relative flex h-20 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-secondary via-background to-muted">
         {room.coverUrl ? (

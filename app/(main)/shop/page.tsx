@@ -128,7 +128,7 @@ export default function ShopPage() {
                   key={p.id}
                   disabled={payingPack !== null}
                   onClick={() => recharge(p)}
-                  className={`relative min-w-[150px] overflow-hidden rounded-3xl border border-border bg-gradient-to-br ${ART[i % ART.length]} p-4 text-left shadow-sm transition active:scale-[0.97] disabled:opacity-60`}
+                  className={`press glass relative min-w-[150px] overflow-hidden rounded-3xl bg-gradient-to-br ${ART[i % ART.length]} p-4 text-left disabled:opacity-60`}
                 >
                   <span className="flex items-center gap-1.5 text-lg font-semibold text-foreground">
                     <Coins className="h-4 w-4 text-accent" />
