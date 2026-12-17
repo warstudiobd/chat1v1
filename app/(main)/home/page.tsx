@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, Users, Mic } from "lucide-react";
+import { Plus, Mic } from "lucide-react";
 import { api, errorMessage } from "@/lib/api";
 import { useSession } from "@/components/session";
 import { useI18n } from "@/components/i18n-provider";
@@ -44,39 +44,50 @@ export default function HomePage() {
   const banners = cms.BANNER ?? [];
 
   return (
-    <main className="pb-6">
-      <header className="flex items-center justify-between px-4 pt-6">
-        <div>
-          <p className="text-xs text-muted-foreground">{t("welcomeBack")}</p>
-          <h1 className="text-lg font-bold text-foreground">{user?.username}</h1>
+    <main className="min-h-dvh pb-6">
+      <header className="sticky top-0 z-30 flex items-center justify-between bg-background/90 px-5 pb-3 pt-5 backdrop-blur">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent text-sm font-bold text-primary-foreground shadow-sm">
+            L
+          </span>
+          <div>
+            <p className="text-[11px] uppercase tracking-wider text-muted-foreground">{t("welcomeBack")}</p>
+            <h1 className="text-base font-semibold text-foreground">{user?.username}</h1>
+          </div>
         </div>
-        <div className="rounded-full bg-card px-3 py-1 text-sm text-foreground">
+        <div className="flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-sm font-medium text-foreground shadow-sm">
+          <span className="h-2 w-2 rounded-full bg-accent" />
           {user?.coinBalance} {t("coins")}
         </div>
       </header>
 
       {banners.length > 0 && (
-        <section className="mt-4 flex gap-3 overflow-x-auto px-4 pb-1">
+        <section className="flex gap-3 overflow-x-auto px-5 pb-1 pt-1">
           {banners.map((b: CmsRow) => (
-            <div key={b.id} className="min-w-[260px] rounded-2xl bg-card p-4 text-sm text-card-foreground">
-              {b.title}
+            <div
+              key={b.id}
+              className="relative min-w-[280px] overflow-hidden rounded-3xl bg-gradient-to-br from-primary/90 via-primary to-accent p-5 text-sm font-medium text-primary-foreground shadow-md"
+            >
+              <span className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/15" />
+              <span className="absolute -bottom-8 right-10 h-16 w-16 rounded-full bg-white/10" />
+              <p className="relative">{b.title}</p>
             </div>
           ))}
         </section>
       )}
 
-      <nav className="mt-4 flex gap-2 overflow-x-auto px-4">
+      <nav className="no-scrollbar mt-4 flex gap-2 overflow-x-auto px-5">
         <TabButton active={tab === null} onClick={() => setTab(null)} label={t("all")} />
         {tabs.map((t) => (
           <TabButton key={t.id} active={tab === t.id} onClick={() => setTab(t.id)} label={t.title} />
         ))}
       </nav>
 
-      <div className="mt-4 flex items-center justify-between px-4">
+      <div className="mt-5 flex items-center justify-between px-5">
         <h2 className="text-base font-semibold text-foreground">{t("liveRooms")}</h2>
         <button
           onClick={() => setCreating((v) => !v)}
-          className="flex items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-sm text-primary-foreground"
+          className="flex items-center gap-1 rounded-full bg-foreground px-3.5 py-1.5 text-sm font-medium text-background shadow-sm"
         >
           <Plus className="h-4 w-4" /> {t("create")}
         </button>
@@ -90,31 +101,38 @@ export default function HomePage() {
         />
       )}
 
-      {error && <p className="px-4 pt-3 text-sm text-destructive">{error}</p>}
+      {error && <p className="px-5 pt-3 text-sm text-destructive">{error}</p>}
 
-      <ul className="mt-3 grid gap-3 px-4">
+      <ul className="mt-3 grid grid-cols-2 gap-3 px-5">
         {rooms.map((r) => (
           <li key={r.id}>
-            <Link href={`/room/${r.id}`} className="flex items-center gap-3 rounded-2xl bg-card p-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/20">
-                <Mic className="h-6 w-6 text-primary" />
+            <Link
+              href={`/room/${r.id}`}
+              className="block overflow-hidden rounded-3xl border border-border bg-card shadow-sm transition active:scale-[0.98]"
+            >
+              <div className="relative flex aspect-[4/3] items-end justify-between bg-gradient-to-br from-secondary via-background to-muted p-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-card/90 text-primary shadow-sm">
+                  <Mic className="h-5 w-5" />
+                </span>
+                <span className="flex items-center gap-1 rounded-full bg-foreground/80 px-2 py-0.5 text-[11px] font-medium text-background">
+                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" />
+                  {r.viewerCount}
+                </span>
               </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-medium text-card-foreground">{r.title}</p>
+              <div className="p-3">
+                <p className="truncate text-sm font-semibold text-card-foreground">{r.title}</p>
                 <p className="truncate text-xs text-muted-foreground">
-                  {t("host")}: {r.owner.username}
+                  {r.owner.username}
                   {r.category ? ` · ${r.category.title}` : ""}
                 </p>
-              </div>
-              <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Users className="h-3.5 w-3.5" />
-                {r.viewerCount}
               </div>
             </Link>
           </li>
         ))}
         {rooms.length === 0 && !error && (
-          <li className="py-10 text-center text-sm text-muted-foreground">{t("noRooms")}</li>
+          <li className="col-span-2 rounded-3xl border border-dashed border-border py-12 text-center text-sm text-muted-foreground">
+            {t("noRooms")}
+          </li>
         )}
       </ul>
     </main>
@@ -125,8 +143,8 @@ function TabButton({ active, onClick, label }: { active: boolean; onClick: () =>
   return (
     <button
       onClick={onClick}
-      className={`whitespace-nowrap rounded-full px-4 py-1.5 text-sm ${
-        active ? "bg-primary text-primary-foreground" : "bg-card text-muted-foreground"
+      className={`whitespace-nowrap rounded-full px-4 py-1.5 text-sm transition ${
+        active ? "bg-primary text-primary-foreground shadow-sm" : "border border-border bg-card text-muted-foreground"
       }`}
     >
       {label}

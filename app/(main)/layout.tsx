@@ -13,7 +13,7 @@ function Gate({ children }: { children: React.ReactNode }) {
     return <div className="flex min-h-dvh items-center justify-center text-muted-foreground">Loading...</div>;
   }
   return (
-    <div className={`mx-auto min-h-dvh max-w-md ${inRoom ? "" : "pb-20"}`}>
+    <div className={`mx-auto min-h-dvh max-w-md ${inRoom ? "" : "pb-28"}`}>
       {children}
       {!inRoom && <BottomNav />}
     </div>
