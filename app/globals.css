@@ -216,3 +216,25 @@ html[data-style="playful"] .ink-gradient {
   background-clip: text;
   color: transparent;
 }
+
+/* ---- No white from browser defaults ---- */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px hsl(252 40% 91%) inset;
+  box-shadow: 0 0 0 1000px hsl(252 40% 91%) inset;
+  -webkit-text-fill-color: hsl(250 32% 16%);
+  caret-color: hsl(250 32% 16%);
+  transition: background-color 5000s ease-in-out 0s;
+}
+select option,
+select optgroup {
+  background-color: hsl(262 48% 88%);
+  color: hsl(250 32% 16%);
+}
+::selection {
+  background: hsl(268 56% 50% / 0.35);
+  color: hsl(250 32% 16%);
+}

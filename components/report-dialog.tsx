@@ -75,7 +75,7 @@ export function ReportDialog({ targetUserId, targetName, roomId, onClose }: Prop
             {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
             <div className="mt-5 flex gap-3">
               <button onClick={onClose} className="h-11 flex-1 rounded-xl border border-border">{t("cancel")}</button>
-              <button onClick={submit} disabled={busy} className="h-11 flex-1 rounded-xl bg-destructive text-white disabled:opacity-60">
+              <button onClick={submit} disabled={busy} className="h-11 flex-1 rounded-xl bg-destructive text-[hsl(46_100%_86%)] disabled:opacity-60">
                 {busy ? t("sending") : t("submit")}
               </button>
             </div>
