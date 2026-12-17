@@ -25,6 +25,7 @@ export default function RoomPage() {
   const [selected, setSelected] = useState<Seat | null>(null);
   const [reportTarget, setReportTarget] = useState<Seat["user"] | null>(null);
   const [showGifts, setShowGifts] = useState(false);
+  const [showMembers, setShowMembers] = useState(false);
   const [notices, setNotices] = useState<Notice[]>([]);
   const { t } = useI18n();
 
@@ -112,46 +113,52 @@ export default function RoomPage() {
   }
 
   return (
-    <main className="flex min-h-dvh flex-col pb-4">
+    <main className="relative flex min-h-dvh flex-col bg-gradient-to-b from-card via-background to-background pb-28">
       <header className="flex items-center gap-3 px-4 pt-5">
-        <button onClick={leave} aria-label={t("back")} className="rounded-full bg-card p-2">
+        <button onClick={leave} aria-label={t("back")} className="flex h-10 w-10 items-center justify-center rounded-full bg-card/80 backdrop-blur">
           <ArrowLeft className="h-5 w-5" />
         </button>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-base font-semibold text-foreground">{room.title}</h1>
-          <p className="truncate text-xs text-muted-foreground">
-            {t("host")}: {room.owner.username} · {connected ? t("live") : t("connecting")}
+          <p className="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
+            <span className={`inline-block h-2 w-2 rounded-full ${connected ? "bg-primary" : "bg-muted-foreground"}`} />
+            {connected ? t("live") : t("connecting")} · {t("host")}: {room.owner.username}
           </p>
         </div>
-        <div className="flex items-center gap-1 rounded-full bg-card px-3 py-1 text-xs text-muted-foreground">
+        <button
+          onClick={() => setShowMembers(true)}
+          className="flex items-center gap-1.5 rounded-full bg-card/80 px-3 py-1.5 text-xs text-foreground backdrop-blur"
+        >
           <Users className="h-3.5 w-3.5" /> {viewers || room.viewerCount}
-        </div>
+        </button>
       </header>
 
       {room.announcement && (
-        <p className="mx-4 mt-3 rounded-xl bg-card p-3 text-xs text-muted-foreground">{room.announcement}</p>
+        <p className="mx-4 mt-3 rounded-2xl border border-border bg-card/70 p-3 text-xs leading-relaxed text-muted-foreground">
+          {room.announcement}
+        </p>
       )}
 
       {error && <p className="mx-4 mt-3 text-sm text-destructive">{error}</p>}
 
-      <section className="mt-4 grid grid-cols-4 gap-3 px-4">
+      <section className="mt-5 grid grid-cols-4 gap-x-2 gap-y-5 px-4">
         {room.seats.map((seat) => {
           const isMine = seat.userId === user?.id;
+          const occupied = !!seat.userId;
           return (
             <button
               key={seat.seatIndex}
               onClick={() => setSelected(seat)}
-              className="flex flex-col items-center gap-1"
+              className="flex min-w-0 flex-col items-center gap-1.5"
             >
               <div
-                className={`relative flex h-14 w-14 items-center justify-center rounded-full border-2 text-sm font-semibold ${
-                  isMine ? "border-primary" : seat.userId ? "border-accent" : "border-dashed border-border"
-                } bg-card`}
+                className={`relative flex h-16 w-16 items-center justify-center rounded-full p-[3px] ${
+                  occupied ? "bg-gradient-to-br from-primary to-accent" : "border border-dashed border-border"
+                } ${isMine ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : ""}`}
               >
-                {seat.user ? seat.user.username.slice(0, 2).toUpperCase() : seat.seatIndex + 1}
-                {seat.isLocked && (
-                  <Lock className="absolute -bottom-1 -right-1 h-4 w-4 rounded-full bg-background p-0.5" />
-                )}
+                <div className="flex h-full w-full items-center justify-center rounded-full bg-card text-sm font-semibold text-card-foreground">
+                  {seat.user ? seat.user.username.slice(0, 2).toUpperCase() : seat.isLocked ? <Lock className="h-4 w-4 text-muted-foreground" /> : seat.seatIndex + 1}
+                </div>
               </div>
               <span className="w-full truncate text-center text-[11px] text-muted-foreground">
                 {seat.user ? seat.user.username : seat.isLocked ? t("seatLocked") : t("seatEmpty")}
@@ -161,17 +168,16 @@ export default function RoomPage() {
         })}
       </section>
 
-      <section className="mt-4 flex flex-1 flex-col gap-2 px-4">
-        <div className="flex-1 space-y-2 overflow-y-auto rounded-2xl bg-card p-3" style={{ maxHeight: "40vh" }}>
-          {messages.length === 0 && <p className="text-center text-xs text-muted-foreground">{t("noMessages")}</p>}
+      <section className="mt-6 flex flex-1 flex-col px-4">
+        <div className="flex-1 space-y-2 overflow-y-auto rounded-2xl border border-border/60 bg-card/60 p-3 backdrop-blur" style={{ maxHeight: "38vh" }}>
+          {messages.length === 0 && <p className="py-6 text-center text-xs text-muted-foreground">{t("noMessages")}</p>}
           {messages.map((m) => (
-            <p key={m.id} className="text-sm">
-              <span className="font-medium text-primary">{nameOf(m.userId)}: </span>
+            <p key={m.id} className="rounded-xl bg-background/60 px-3 py-2 text-sm">
+              <span className="font-medium text-primary">{nameOf(m.userId)} </span>
               <span className="text-card-foreground">{m.text}</span>
             </p>
           ))}
         </div>
-        <ChatInput onSend={sendChat} disabled={!connected} />
       </section>
 
       <UnifiedAnimationStage job={anim.current} onDone={animDone} />
@@ -186,21 +192,33 @@ export default function RoomPage() {
         </div>
       )}
 
-      <footer className="mt-4 flex items-center gap-3 px-4">
+      <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto flex w-full max-w-md items-center gap-2 border-t border-border bg-background/95 px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-3 backdrop-blur">
+        <div className="min-w-0 flex-1">
+          <ChatInput onSend={sendChat} disabled={!connected} />
+        </div>
+        <button
+          onClick={() => setShowGifts(true)}
+          aria-label={t("gift")}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-accent text-primary-foreground"
+        >
+          <GiftIcon className="h-5 w-5" />
+        </button>
         {mySeat ? (
-          <button onClick={leaveSeat} className="h-11 flex-1 rounded-xl border border-border text-sm">
+          <button onClick={leaveSeat} className="h-11 shrink-0 rounded-full border border-border px-4 text-sm text-foreground">
             {t("leaveSeat")}
           </button>
         ) : (
-          <p className="flex-1 text-xs text-muted-foreground">{t("takeSeatHint")}</p>
+          <p className="hidden shrink-0 text-xs text-muted-foreground sm:block">{t("takeSeatHint")}</p>
         )}
-        <button
-          onClick={() => setShowGifts(true)}
-          className="flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm text-primary-foreground"
-        >
-          <GiftIcon className="h-4 w-4" /> {t("gift")}
-        </button>
-      </footer>
+      </nav>
+
+      {showMembers && (
+        <MembersSheet
+          seats={room.seats.filter((s) => s.userId)}
+          ownerName={room.owner.username}
+          onClose={() => setShowMembers(false)}
+        />
+      )}
 
       {selected && (
         <SeatSheet
@@ -242,6 +260,40 @@ export default function RoomPage() {
         />
       )}
     </main>
+  );
+}
+
+function MembersSheet({
+  seats,
+  ownerName,
+  onClose,
+}: {
+  seats: Seat[];
+  ownerName: string;
+  onClose: () => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50" onClick={onClose}>
+      <div className="grid max-h-[70vh] w-full max-w-md gap-3 overflow-y-auto rounded-t-3xl bg-card p-5" onClick={(e) => e.stopPropagation()}>
+        <p className="text-sm font-semibold text-card-foreground">{t("viewers")}</p>
+        <p className="text-xs text-muted-foreground">{t("host")}: {ownerName}</p>
+        {seats.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t("seatEmpty")}</p>
+        ) : (
+          <ul className="grid gap-2">
+            {seats.map((s) => (
+              <li key={s.seatIndex} className="flex items-center gap-3 rounded-xl bg-background/60 px-3 py-2 text-sm text-foreground">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-primary to-accent text-xs font-semibold text-primary-foreground">
+                  {(s.user?.username ?? "?").slice(0, 2).toUpperCase()}
+                </span>
+                <span className="truncate">{s.user?.username}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
   );
 }
 
