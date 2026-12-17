@@ -103,5 +103,6 @@ export const fil: Messages = {
   wallet: "Wallet",
   tools: "Mga tool",
   coinPacks: "Mga coin pack",
+  events: "Mga event",
   language: "Wika",
 };

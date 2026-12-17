@@ -183,3 +183,36 @@
     transform: scale(0.96);
   }
 }
+
+/* ---- Style variants (set by the profile style picker) ---- */
+html[data-style="neon"] .glass {
+  background: linear-gradient(135deg, hsl(252 40% 14% / 0.85), hsl(214 60% 18% / 0.85));
+  border-color: hsl(268 70% 60% / 0.45);
+  box-shadow: 0 0 0 1px hsl(268 70% 60% / 0.2), 0 12px 36px -8px hsl(268 80% 60% / 0.55);
+  color: hsl(46 100% 90%);
+}
+html[data-style="neon"] .glass p,
+html[data-style="neon"] .glass h1,
+html[data-style="neon"] .glass h2 {
+  color: hsl(46 100% 90%);
+}
+html[data-style="neon"] .glass .text-muted-foreground {
+  color: hsl(252 30% 74%);
+}
+html[data-style="neon"] .glow-primary,
+html[data-style="neon"] button.bg-primary {
+  box-shadow: 0 0 22px -2px hsl(268 80% 60% / 0.8);
+}
+html[data-style="playful"] .glass,
+html[data-style="playful"] .rounded-3xl {
+  border-radius: 2rem;
+}
+html[data-style="playful"] .press:active {
+  transform: scale(0.9) rotate(-1.5deg);
+}
+html[data-style="playful"] .ink-gradient {
+  background: linear-gradient(90deg, hsl(330 80% 60%), hsl(268 56% 50%), hsl(214 80% 50%));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

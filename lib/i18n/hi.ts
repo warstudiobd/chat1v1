@@ -103,5 +103,6 @@ export const hi: Messages = {
   wallet: "वॉलेट",
   tools: "टूल्स",
   coinPacks: "कॉइन पैक",
+  events: "इवेंट",
   language: "भाषा",
 };

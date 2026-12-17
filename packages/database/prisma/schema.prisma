@@ -26,6 +26,7 @@ enum CmsSection {
   STORE_CAT
   BANNER
   ROOM_TAG
+  EVENT
 }
 
 enum AnimationType {

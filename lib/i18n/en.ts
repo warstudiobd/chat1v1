@@ -102,6 +102,7 @@ export const en = {
   wallet: "Wallet",
   tools: "Tools",
   coinPacks: "Coin packs",
+  events: "Events",
   language: "Language",
 } as const;
 

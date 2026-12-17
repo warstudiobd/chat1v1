@@ -103,5 +103,6 @@ export const bn: Messages = {
   wallet: "ওয়ালেট",
   tools: "টুলস",
   coinPacks: "কয়েন প্যাক",
+  events: "ইভেন্ট",
   language: "ভাষা",
 };

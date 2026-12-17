@@ -103,5 +103,6 @@ export const ar: Messages = {
   wallet: "المحفظة",
   tools: "الأدوات",
   coinPacks: "باقات العملات",
+  events: "الفعاليات",
   language: "اللغة",
 };

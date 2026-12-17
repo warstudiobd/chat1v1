@@ -32,6 +32,7 @@ export default function HomePage() {
   const tabs = useMemo(() => cms?.HOME_TAB ?? [], [cms]);
   const roomTags = useMemo(() => cms?.ROOM_TAG ?? [], [cms]);
   const banners = cms?.BANNER ?? [];
+  const events = cms?.EVENT ?? [];
 
   // Default to the first real tab once the CMS has loaded.
   const activeTab = tabs.find((x) => x.id === tabId) ?? tabs[0] ?? null;
@@ -93,6 +94,31 @@ export default function HomePage() {
       )}
 
       {cmsError && <p className="px-5 pt-3 text-sm text-destructive">{cmsError}</p>}
+
+      {events.length > 0 && (
+        <section className="mt-4">
+          <h2 className="px-5 text-sm font-semibold text-foreground">{t("events")}</h2>
+          <div className="no-scrollbar mt-2 flex gap-3 overflow-x-auto px-5 pb-1">
+            {events.map((ev: CmsRow) => {
+              const link = typeof ev.metadata?.url === "string" ? (ev.metadata.url as string) : null;
+              const Card = (
+                <div className="press glass min-w-[220px] rounded-3xl p-4">
+                  <p className="ink-gradient text-sm font-bold">{ev.title}</p>
+                  {ev.description && <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">{ev.description}</p>}
+                  {typeof ev.metadata?.dates === "string" && (
+                    <p className="mt-3 text-[11px] font-medium text-accent">{ev.metadata.dates as string}</p>
+                  )}
+                </div>
+              );
+              return link ? (
+                <a key={ev.id} href={link} target="_blank" rel="noopener noreferrer">{Card}</a>
+              ) : (
+                <div key={ev.id}>{Card}</div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Home tabs: real rows from the CMS */}
       <nav className="no-scrollbar mt-4 flex gap-2 overflow-x-auto px-5">

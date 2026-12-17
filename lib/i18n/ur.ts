@@ -103,5 +103,6 @@ export const ur: Messages = {
   wallet: "بٹوا",
   tools: "ٹولز",
   coinPacks: "کوائن پیکس",
+  events: "ایونٹس",
   language: "زبان",
 };

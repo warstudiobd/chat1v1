@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { BottomNav } from "@/components/bottom-nav";
 import { SessionProvider, useSession } from "@/components/session";
@@ -8,6 +9,10 @@ function Gate({ children }: { children: React.ReactNode }) {
   const { user, loading } = useSession();
   const pathname = usePathname();
   const inRoom = pathname.startsWith("/room/");
+  useEffect(() => {
+    const saved = window.localStorage.getItem("lol.style");
+    if (saved) document.documentElement.dataset.style = saved;
+  }, []);
 
   if (loading || !user) {
     return (

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Palette } from "lucide-react";
 import { Gem, Languages, LogOut, ShoppingBag, Wallet, Sparkles, BadgeCheck } from "lucide-react";
 import { api } from "@/lib/api";
 import type { InventoryEntry } from "@/lib/types";
@@ -19,6 +20,22 @@ export default function MePage() {
       .catch(() => setEquipped([]));
   }, []);
   if (!user) return null;
+
+  const styles = [
+    { id: "soft", label: "Soft glass" },
+    { id: "neon", label: "Neon night" },
+    { id: "playful", label: "Playful" },
+  ] as const;
+  const [style, setStyle] = useState<string>("soft");
+  useEffect(() => {
+    setStyle(window.localStorage.getItem("lol.style") ?? "soft");
+  }, []);
+  const pickStyle = (id: string) => {
+    setStyle(id);
+    window.localStorage.setItem("lol.style", id);
+    if (id === "soft") delete document.documentElement.dataset.style;
+    else document.documentElement.dataset.style = id;
+  };
 
   const levels = [
     { label: t("wealthLevel"), value: user.wealthLevel },
@@ -77,6 +94,25 @@ export default function MePage() {
             ))}
           </ul>
         )}
+      </section>
+
+      <section className="glass mt-4 rounded-3xl p-4">
+        <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
+          <Palette className="h-4 w-4 text-primary" /> Style
+        </h2>
+        <div className="grid grid-cols-3 gap-2">
+          {styles.map((s) => (
+            <button
+              key={s.id}
+              onClick={() => pickStyle(s.id)}
+              className={`press rounded-2xl px-2 py-2.5 text-xs font-medium ${
+                style === s.id ? "bg-primary text-primary-foreground glow-primary" : "bg-background/70 text-muted-foreground"
+              }`}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
       </section>
 
       {/* Wallet */}

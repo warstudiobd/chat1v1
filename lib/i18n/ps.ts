@@ -104,5 +104,6 @@ export const ps: Messages = {
   wallet: "والټ",
   tools: "وسایل",
   coinPacks: "د سکو بسته ګانې",
+  events: "پیښې",
   language: "ژبه",
 };

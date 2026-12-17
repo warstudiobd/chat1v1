@@ -11,7 +11,7 @@ export type User = {
   svipTier: number;
 };
 
-export type CmsSection = "HOME_TAB" | "GIFT_CAT" | "STORE_CAT" | "BANNER" | "ROOM_TAG";
+export type CmsSection = "HOME_TAB" | "GIFT_CAT" | "STORE_CAT" | "BANNER" | "ROOM_TAG" | "EVENT";
 
 export type CmsRow = {
   id: string;
