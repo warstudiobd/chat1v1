@@ -1,0 +1,16 @@
+{
+  "name": "lol-voice-chat-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android wrapper (Capacitor) for the Lol : Voice Chat user app",
+  "scripts": {
+    "sync": "cap sync android",
+    "add:android": "cap add android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/cli": "^7.6.11",
+    "@capacitor/core": "^7.6.11",
+    "typescript": "^5.9.3"
+  }
+}
