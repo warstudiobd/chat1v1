@@ -161,9 +161,9 @@
    and a gradient ink for headings. Used across the user app. */
 @layer components {
   .glass {
-    background: linear-gradient(135deg, hsl(0 0% 100% / 0.42), hsl(262 60% 92% / 0.55));
-    border: 1px solid hsl(0 0% 100% / 0.55);
-    box-shadow: 0 10px 30px -12px hsl(268 56% 40% / 0.35), inset 0 1px 0 hsl(0 0% 100% / 0.6);
+    background: linear-gradient(135deg, hsl(262 55% 84% / 0.72), hsl(230 62% 82% / 0.6));
+    border: 1px solid hsl(268 60% 72% / 0.6);
+    box-shadow: 0 10px 30px -12px hsl(268 56% 40% / 0.35), inset 0 1px 0 hsl(268 70% 90% / 0.6);
     backdrop-filter: blur(14px) saturate(140%);
     -webkit-backdrop-filter: blur(14px) saturate(140%);
   }
