@@ -56,7 +56,7 @@ export default function LoginPage() {
     <main className="relative mx-auto flex min-h-dvh max-w-md flex-col justify-center overflow-hidden px-6 py-10">
       {/* Battlefield background picture. Decorative only. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/images/login-battlefield.jpg" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+      <img src="/images/login-battlefield.gif" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
       <span className="pointer-events-none absolute inset-0 bg-foreground/15" />
 
       <div className="relative text-center">
