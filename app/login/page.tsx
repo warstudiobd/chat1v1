@@ -54,8 +54,10 @@ export default function LoginPage() {
 
   return (
     <main className="relative mx-auto flex min-h-dvh max-w-md flex-col justify-center overflow-hidden px-6 py-10">
-      <span className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-primary/20 blur-2xl" />
-      <span className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-accent/20 blur-2xl" />
+      {/* Animated pearl background (GIF). Decorative only. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/images/login-bg.gif" alt="" aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+      <span className="pointer-events-none absolute inset-0 bg-background/45 backdrop-blur-[1px]" />
 
       <div className="relative text-center">
         <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-primary to-accent text-2xl font-bold text-primary-foreground shadow-lg">
