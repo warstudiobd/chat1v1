@@ -10,7 +10,14 @@ function Gate({ children }: { children: React.ReactNode }) {
   const inRoom = pathname.startsWith("/room/");
 
   if (loading || !user) {
-    return <div className="flex min-h-dvh items-center justify-center text-muted-foreground">Loading...</div>;
+    return (
+      <div className="flex min-h-dvh flex-col items-center justify-center gap-3">
+        <span className="flex h-12 w-12 animate-pulse items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-accent text-lg font-bold text-primary-foreground">
+          L
+        </span>
+        <p className="text-xs text-muted-foreground">Lol : Voice Chat</p>
+      </div>
+    );
   }
   return (
     <div className={`mx-auto min-h-dvh max-w-md ${inRoom ? "" : "pb-28"}`}>

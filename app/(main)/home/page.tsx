@@ -19,7 +19,7 @@ export default function HomePage() {
   const [cmsError, setCmsError] = useState<string | null>(null);
   const [tabId, setTabId] = useState<string | null>(null);
   const [subId, setSubId] = useState<string | null>(null);
-  const [rooms, setRooms] = useState<RoomSummary[]>([]);
+  const [rooms, setRooms] = useState<RoomSummary[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
 
@@ -120,7 +120,7 @@ export default function HomePage() {
                 )}
               </div>
               <span className="shrink-0 rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground">
-                {t("viewers")}: {rooms.reduce((sum, r) => sum + r.viewerCount, 0)}
+                {t("viewers")}: {(rooms ?? []).reduce((sum, r) => sum + r.viewerCount, 0)}
               </span>
             </div>
 
@@ -164,12 +164,23 @@ export default function HomePage() {
       {error && <p className="px-5 pt-3 text-sm text-destructive">{error}</p>}
 
       <ul className="mt-3 grid gap-3 px-5">
-        {rooms.map((r) => (
+        {rooms === null &&
+          [0, 1, 2].map((i) => (
+            <li key={i} className="flex animate-pulse gap-3 rounded-3xl border border-border bg-card p-3">
+              <div className="h-20 w-24 shrink-0 rounded-2xl bg-secondary" />
+              <div className="flex-1 space-y-2 py-1">
+                <div className="h-3.5 w-2/3 rounded bg-secondary" />
+                <div className="h-3 w-1/2 rounded bg-muted" />
+                <div className="h-3 w-1/3 rounded bg-muted" />
+              </div>
+            </li>
+          ))}
+        {(rooms ?? []).map((r) => (
           <li key={r.id}>
             <RoomCard room={r} />
           </li>
         ))}
-        {activeTab && rooms.length === 0 && !error && (
+        {activeTab && rooms !== null && rooms.length === 0 && !error && (
           <li className="rounded-3xl border border-dashed border-border py-12 text-center text-sm text-muted-foreground">
             {t("noRooms")}
           </li>

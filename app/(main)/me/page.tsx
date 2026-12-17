@@ -24,8 +24,13 @@ export default function MePage() {
         <span className="pointer-events-none absolute -bottom-12 -left-6 h-32 w-32 rounded-full bg-accent/15" />
         <div className="relative flex items-center gap-4">
           <div className="flex h-18 w-18 shrink-0 items-center justify-center rounded-[26px] bg-gradient-to-br from-primary to-accent p-[3px] shadow-md">
-            <div className="flex h-full w-full items-center justify-center rounded-[23px] bg-card text-xl font-bold text-primary">
-              {user.username.slice(0, 2).toUpperCase()}
+            <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-[23px] bg-card text-xl font-bold text-primary">
+              {user.avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={user.avatarUrl} alt="" className="h-full w-full object-cover" />
+              ) : (
+                user.username.slice(0, 2).toUpperCase()
+              )}
             </div>
           </div>
           <div className="min-w-0">
