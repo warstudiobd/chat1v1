@@ -53,59 +53,76 @@ export default function LoginPage() {
   };
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-6">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold text-foreground">{t("appName")}</h1>
+    <main className="relative mx-auto flex min-h-dvh max-w-md flex-col justify-center overflow-hidden px-6 py-10">
+      <span className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-primary/20 blur-2xl" />
+      <span className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-accent/20 blur-2xl" />
+
+      <div className="relative text-center">
+        <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-primary to-accent text-2xl font-bold text-primary-foreground shadow-lg">
+          L
+        </span>
+        <h1 className="mt-4 text-2xl font-semibold text-foreground">{t("appName")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{t("tagline")}</p>
       </div>
 
-      <div className="grid grid-cols-2 rounded-xl bg-card p-1 text-sm">
-        {(["login", "register"] as const).map((m) => (
+      <div className="relative mt-8 rounded-[28px] border border-border bg-card/95 p-5 shadow-xl backdrop-blur">
+        <div className="grid grid-cols-2 gap-1 rounded-full bg-background p-1 text-sm">
+          {(["login", "register"] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => setMode(m)}
+              className={`h-10 rounded-full font-medium transition ${
+                mode === m ? "bg-foreground text-background shadow-sm" : "text-muted-foreground"
+              }`}
+            >
+              {m === "login" ? t("login") : t("signUp")}
+            </button>
+          ))}
+        </div>
+
+        <form onSubmit={submit} className="mt-5 flex flex-col gap-3">
+          <input
+            required
+            minLength={3}
+            placeholder={t("username")}
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            className="h-12 rounded-2xl border border-border bg-background px-4 text-foreground placeholder:text-muted-foreground"
+          />
+          <input
+            required
+            type="password"
+            minLength={mode === "register" ? 8 : 1}
+            placeholder={t("password")}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="h-12 rounded-2xl border border-border bg-background px-4 text-foreground placeholder:text-muted-foreground"
+          />
+          {mode === "register" && (
+            <input
+              type="email"
+              placeholder={t("emailOptional")}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="h-12 rounded-2xl border border-border bg-background px-4 text-foreground placeholder:text-muted-foreground"
+            />
+          )}
+          {error && <p className="rounded-2xl bg-destructive/10 px-4 py-2 text-sm text-destructive">{error}</p>}
           <button
-            key={m}
-            type="button"
-            onClick={() => setMode(m)}
-            className={`h-10 rounded-lg ${mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
+            disabled={busy}
+            className="mt-1 h-12 rounded-2xl bg-primary font-semibold text-primary-foreground shadow-md transition active:scale-[0.98] disabled:opacity-60"
           >
-            {m === "login" ? t("login") : t("signUp")}
+            {busy ? t("pleaseWait") : mode === "login" ? t("login") : t("createAccount")}
           </button>
-        ))}
+        </form>
       </div>
 
-      <form onSubmit={submit} className="flex flex-col gap-3">
-        <input
-          required
-          minLength={3}
-          placeholder={t("username")}
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          className="h-12 rounded-xl border border-border bg-card px-4"
-        />
-        <input
-          required
-          type="password"
-          minLength={mode === "register" ? 8 : 1}
-          placeholder={t("password")}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="h-12 rounded-xl border border-border bg-card px-4"
-        />
-        {mode === "register" && (
-          <input
-            type="email"
-            placeholder={t("emailOptional")}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="h-12 rounded-xl border border-border bg-card px-4"
-          />
-        )}
-        {error && <p className="text-sm text-destructive">{error}</p>}
-        <button disabled={busy} className="h-12 rounded-xl bg-primary font-semibold text-primary-foreground disabled:opacity-60">
-          {busy ? t("pleaseWait") : mode === "login" ? t("login") : t("createAccount")}
-        </button>
-      </form>
-
-      <button onClick={guest} disabled={busy} className="h-12 rounded-xl border border-border text-sm text-muted-foreground disabled:opacity-60">
+      <button
+        onClick={guest}
+        disabled={busy}
+        className="relative mt-4 h-12 rounded-2xl border border-border bg-card/80 text-sm font-medium text-muted-foreground disabled:opacity-60"
+      >
         {t("continueAsGuest")}
       </button>
     </main>

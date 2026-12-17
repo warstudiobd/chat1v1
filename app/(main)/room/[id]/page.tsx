@@ -115,7 +115,7 @@ export default function RoomPage() {
   return (
     <main className="relative flex min-h-dvh flex-col bg-gradient-to-b from-card via-background to-background pb-28">
       <header className="flex items-center gap-3 px-4 pt-5">
-        <button onClick={leave} aria-label={t("back")} className="flex h-10 w-10 items-center justify-center rounded-full bg-card/80 backdrop-blur">
+        <button onClick={leave} aria-label={t("back")} className="flex h-10 w-10 items-center justify-center rounded-2xl border border-border bg-card/90 shadow-sm backdrop-blur">
           <ArrowLeft className="h-5 w-5" />
         </button>
         <div className="min-w-0 flex-1">
@@ -127,14 +127,14 @@ export default function RoomPage() {
         </div>
         <button
           onClick={() => setShowMembers(true)}
-          className="flex items-center gap-1.5 rounded-full bg-card/80 px-3 py-1.5 text-xs text-foreground backdrop-blur"
+          className="flex items-center gap-1.5 rounded-full border border-border bg-card/90 px-3 py-1.5 text-xs font-medium text-foreground shadow-sm backdrop-blur"
         >
           <Users className="h-3.5 w-3.5" /> {viewers || room.viewerCount}
         </button>
       </header>
 
       {room.announcement && (
-        <p className="mx-4 mt-3 rounded-2xl border border-border bg-card/70 p-3 text-xs leading-relaxed text-muted-foreground">
+        <p className="mx-4 mt-3 rounded-3xl border border-border bg-card p-3.5 text-xs leading-relaxed text-muted-foreground shadow-sm">
           {room.announcement}
         </p>
       )}
@@ -169,10 +169,10 @@ export default function RoomPage() {
       </section>
 
       <section className="mt-6 flex flex-1 flex-col px-4">
-        <div className="flex-1 space-y-2 overflow-y-auto rounded-2xl border border-border/60 bg-card/60 p-3 backdrop-blur" style={{ maxHeight: "38vh" }}>
+        <div className="flex-1 space-y-2 overflow-y-auto rounded-3xl border border-border bg-card/80 p-3 shadow-sm backdrop-blur" style={{ maxHeight: "38vh" }}>
           {messages.length === 0 && <p className="py-6 text-center text-xs text-muted-foreground">{t("noMessages")}</p>}
           {messages.map((m) => (
-            <p key={m.id} className="rounded-xl bg-background/60 px-3 py-2 text-sm">
+            <p key={m.id} className="rounded-2xl bg-background px-3 py-2 text-sm">
               <span className="font-medium text-primary">{nameOf(m.userId)} </span>
               <span className="text-card-foreground">{m.text}</span>
             </p>
@@ -192,7 +192,7 @@ export default function RoomPage() {
         </div>
       )}
 
-      <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto flex w-full max-w-md items-center gap-2 border-t border-border bg-background/95 px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-3 backdrop-blur">
+      <nav className="fixed inset-x-0 bottom-3 z-30 mx-auto flex w-[calc(100%-1.5rem)] max-w-md items-center gap-2 rounded-full border border-border bg-card/95 px-2.5 py-2 shadow-xl backdrop-blur">
         <div className="min-w-0 flex-1">
           <ChatInput onSend={sendChat} disabled={!connected} />
         </div>
@@ -274,8 +274,8 @@ function MembersSheet({
 }) {
   const { t } = useI18n();
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50" onClick={onClose}>
-      <div className="grid max-h-[70vh] w-full max-w-md gap-3 overflow-y-auto rounded-t-3xl bg-card p-5" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/30 backdrop-blur-[2px]" onClick={onClose}>
+      <div className="grid max-h-[70vh] w-full max-w-md gap-3 overflow-y-auto rounded-t-[32px] border-t border-border bg-card p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <p className="text-sm font-semibold text-card-foreground">{t("viewers")}</p>
         <p className="text-xs text-muted-foreground">{t("host")}: {ownerName}</p>
         {seats.length === 0 ? (
@@ -283,7 +283,7 @@ function MembersSheet({
         ) : (
           <ul className="grid gap-2">
             {seats.map((s) => (
-              <li key={s.seatIndex} className="flex items-center gap-3 rounded-xl bg-background/60 px-3 py-2 text-sm text-foreground">
+              <li key={s.seatIndex} className="flex items-center gap-3 rounded-2xl bg-background px-3 py-2 text-sm text-foreground">
                 <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-primary to-accent text-xs font-semibold text-primary-foreground">
                   {(s.user?.username ?? "?").slice(0, 2).toUpperCase()}
                 </span>
@@ -314,9 +314,9 @@ function ChatInput({ onSend, disabled }: { onSend: (t: string) => void; disabled
         maxLength={300}
         onChange={(e) => setText(e.target.value)}
         placeholder={t("sayHello")}
-        className="h-11 flex-1 rounded-xl border border-border bg-card px-4"
+        className="h-11 flex-1 rounded-full border border-border bg-background px-4"
       />
-      <button disabled={disabled || !text.trim()} aria-label={t("send")} className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground disabled:opacity-50">
+      <button disabled={disabled || !text.trim()} aria-label={t("send")} className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm disabled:opacity-50">
         <Send className="h-4 w-4" />
       </button>
     </form>
@@ -349,8 +349,8 @@ function SeatSheet({
   const { t } = useI18n();
   const btn = "h-11 w-full rounded-xl border border-border text-sm";
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50" onClick={onClose}>
-      <div className="grid w-full max-w-md gap-2 rounded-t-2xl bg-card p-4" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/30 backdrop-blur-[2px]" onClick={onClose}>
+      <div className="grid w-full max-w-md gap-2 rounded-t-[32px] border-t border-border bg-card p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <p className="text-sm font-semibold text-card-foreground">
           {t("seatLabel", { n: seat.seatIndex + 1 })}
           {seat.user ? `: ${seat.user.username}` : seat.isLocked ? ` ${t("locked")}` : ` (${t("seatEmpty").toLowerCase()})`}
@@ -416,8 +416,8 @@ function GiftSheet({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50" onClick={onClose}>
-      <div className="grid w-full max-w-md gap-3 rounded-t-2xl bg-card p-4" onClick={(e) => e.stopPropagation()}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-foreground/30 backdrop-blur-[2px]" onClick={onClose}>
+      <div className="grid w-full max-w-md gap-3 rounded-t-[32px] border-t border-border bg-card p-5 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <p className="text-sm font-semibold text-card-foreground">{t("sendAGift")}</p>
         {loadError && <p className="text-sm text-destructive">{loadError}</p>}
         {seats.length === 0 ? (
@@ -426,7 +426,7 @@ function GiftSheet({
           <select
             value={receiverId ?? ""}
             onChange={(e) => setReceiverId(e.target.value)}
-            className="h-11 rounded-xl border border-border bg-background px-3"
+            className="h-11 rounded-2xl border border-border bg-background px-3"
           >
             {seats.map((s) => (
               <option key={s.seatIndex} value={s.userId ?? ""}>
@@ -461,7 +461,7 @@ function GiftSheet({
         <button
           onClick={send}
           disabled={busy || !giftId || !receiverId || seats.length === 0}
-          className="h-11 rounded-xl bg-primary font-semibold text-primary-foreground disabled:opacity-50"
+          className="h-12 rounded-2xl bg-primary font-semibold text-primary-foreground shadow-md disabled:opacity-50"
         >
           {busy ? t("sending") : t("send")}
         </button>
