@@ -11,6 +11,7 @@ import { jobFromEvent } from "@/lib/animation";
 import { useAnimationQueue } from "@/lib/animation-queue";
 import { UnifiedAnimationStage } from "@/components/animations/unified-animation-stage";
 import type { Gift, RoomDetail, Seat } from "@/lib/types";
+import { useI18n } from "@/components/i18n-provider";
 
 type Notice = { id: number; text: string };
 
@@ -25,6 +26,7 @@ export default function RoomPage() {
   const [reportTarget, setReportTarget] = useState<Seat["user"] | null>(null);
   const [showGifts, setShowGifts] = useState(false);
   const [notices, setNotices] = useState<Notice[]>([]);
+  const { t } = useI18n();
 
   const loadRoom = useCallback(() => {
     api<RoomDetail>(`/api/rooms/${id}`)
@@ -48,16 +50,16 @@ export default function RoomPage() {
   const { connected, viewers, messages, sendChat } = useRoomSocket({
     roomId: id,
     onAnimation: (e) => {
-      const label = e.kind === "GIFT" ? e.giftName ?? "Gift" : `${e.username ?? "Someone"} joined`;
+      const label = e.kind === "GIFT" ? e.giftName ?? t("gift") : t("joined", { name: e.username ?? t("someone") });
       const job = jobFromEvent({ url: e.url, animationType: e.animationType, label });
       if (job) anim.enqueue(job);
     },
     // Seat events omit user details, so reload the full room instead.
     onSeats: () => loadRoom(),
     onGift: (g) => {
-      const from = room?.seats.find((s) => s.userId === g.senderId)?.user?.username ?? "Someone";
-      const to = room?.seats.find((s) => s.userId === g.receiverId)?.user?.username ?? "a guest";
-      notify(`${from} sent ${g.quantity}× ${g.giftName} to ${to}${g.isLucky ? " (lucky!)" : ""}`);
+      const from = room?.seats.find((s) => s.userId === g.senderId)?.user?.username ?? t("someone");
+      const to = room?.seats.find((s) => s.userId === g.receiverId)?.user?.username ?? t("guest");
+      notify(t("giftSent", { qty: g.quantity, gift: g.giftName, to: `${from}` }) + (g.isLucky ? ` ${t("luckyGift")}` : ""));
     },
   });
 
@@ -65,7 +67,7 @@ export default function RoomPage() {
   const isOwner = !!room && !!user && room.owner.id === user.id;
   const nameOf = (userId: string) =>
     room?.seats.find((s) => s.userId === userId)?.user?.username ??
-    (room?.owner.id === userId ? room.owner.username : `Guest ${userId.slice(0, 4)}`);
+    (room?.owner.id === userId ? room.owner.username : `${t("guest")} ${userId.slice(0, 4)}`);
 
   const takeSeat = async (index: number) => {
     setError(null);
@@ -104,7 +106,7 @@ export default function RoomPage() {
   if (!room) {
     return (
       <div className="flex min-h-dvh items-center justify-center px-6 text-center text-sm text-muted-foreground">
-        {error ?? "Loading room..."}
+        {error ?? t("loading")}
       </div>
     );
   }
@@ -112,13 +114,13 @@ export default function RoomPage() {
   return (
     <main className="flex min-h-dvh flex-col pb-4">
       <header className="flex items-center gap-3 px-4 pt-5">
-        <button onClick={leave} aria-label="Back" className="rounded-full bg-card p-2">
+        <button onClick={leave} aria-label={t("back")} className="rounded-full bg-card p-2">
           <ArrowLeft className="h-5 w-5" />
         </button>
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-base font-semibold text-foreground">{room.title}</h1>
           <p className="truncate text-xs text-muted-foreground">
-            Host: {room.owner.username} · {connected ? "Live" : "Connecting..."}
+            {t("host")}: {room.owner.username} · {connected ? t("live") : t("connecting")}
           </p>
         </div>
         <div className="flex items-center gap-1 rounded-full bg-card px-3 py-1 text-xs text-muted-foreground">
@@ -152,7 +154,7 @@ export default function RoomPage() {
                 )}
               </div>
               <span className="w-full truncate text-center text-[11px] text-muted-foreground">
-                {seat.user ? seat.user.username : seat.isLocked ? "Locked" : "Empty"}
+                {seat.user ? seat.user.username : seat.isLocked ? t("seatLocked") : t("seatEmpty")}
               </span>
             </button>
           );
@@ -161,7 +163,7 @@ export default function RoomPage() {
 
       <section className="mt-4 flex flex-1 flex-col gap-2 px-4">
         <div className="flex-1 space-y-2 overflow-y-auto rounded-2xl bg-card p-3" style={{ maxHeight: "40vh" }}>
-          {messages.length === 0 && <p className="text-center text-xs text-muted-foreground">No messages yet</p>}
+          {messages.length === 0 && <p className="text-center text-xs text-muted-foreground">{t("noMessages")}</p>}
           {messages.map((m) => (
             <p key={m.id} className="text-sm">
               <span className="font-medium text-primary">{nameOf(m.userId)}: </span>
@@ -187,16 +189,16 @@ export default function RoomPage() {
       <footer className="mt-4 flex items-center gap-3 px-4">
         {mySeat ? (
           <button onClick={leaveSeat} className="h-11 flex-1 rounded-xl border border-border text-sm">
-            Leave seat
+            {t("leaveSeat")}
           </button>
         ) : (
-          <p className="flex-1 text-xs text-muted-foreground">Tap an empty seat to take it.</p>
+          <p className="flex-1 text-xs text-muted-foreground">{t("takeSeatHint")}</p>
         )}
         <button
           onClick={() => setShowGifts(true)}
           className="flex h-11 items-center gap-2 rounded-xl bg-primary px-4 text-sm text-primary-foreground"
         >
-          <GiftIcon className="h-4 w-4" /> Gift
+          <GiftIcon className="h-4 w-4" /> {t("gift")}
         </button>
       </footer>
 
@@ -245,6 +247,7 @@ export default function RoomPage() {
 
 function ChatInput({ onSend, disabled }: { onSend: (t: string) => void; disabled: boolean }) {
   const [text, setText] = useState("");
+  const { t } = useI18n();
   return (
     <form
       onSubmit={(e) => {
@@ -258,10 +261,10 @@ function ChatInput({ onSend, disabled }: { onSend: (t: string) => void; disabled
         value={text}
         maxLength={300}
         onChange={(e) => setText(e.target.value)}
-        placeholder="Say something..."
+        placeholder={t("sayHello")}
         className="h-11 flex-1 rounded-xl border border-border bg-card px-4"
       />
-      <button disabled={disabled || !text.trim()} aria-label="Send" className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground disabled:opacity-50">
+      <button disabled={disabled || !text.trim()} aria-label={t("send")} className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-primary-foreground disabled:opacity-50">
         <Send className="h-4 w-4" />
       </button>
     </form>
@@ -291,24 +294,25 @@ function SeatSheet({
   onGift: () => void;
   onReport: () => void;
 }) {
+  const { t } = useI18n();
   const btn = "h-11 w-full rounded-xl border border-border text-sm";
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50" onClick={onClose}>
       <div className="grid w-full max-w-md gap-2 rounded-t-2xl bg-card p-4" onClick={(e) => e.stopPropagation()}>
         <p className="text-sm font-semibold text-card-foreground">
-          Seat {seat.seatIndex + 1}
-          {seat.user ? `: ${seat.user.username}` : seat.isLocked ? " (locked)" : " (empty)"}
+          {t("seatLabel", { n: seat.seatIndex + 1 })}
+          {seat.user ? `: ${seat.user.username}` : seat.isLocked ? ` ${t("locked")}` : ` (${t("seatEmpty").toLowerCase()})`}
         </p>
-        {!seat.userId && !seat.isLocked && !hasSeat && <button className={btn} onClick={onTake}>Take seat</button>}
-        {isMine && <button className={btn} onClick={onLeave}>Leave seat</button>}
-        {seat.userId && !isMine && <button className={btn} onClick={onGift}>Send gift</button>}
+        {!seat.userId && !seat.isLocked && !hasSeat && <button className={btn} onClick={onTake}>{t("takeSeat")}</button>}
+        {isMine && <button className={btn} onClick={onLeave}>{t("leaveSeat")}</button>}
+        {seat.userId && !isMine && <button className={btn} onClick={onGift}>{t("sendGift")}</button>}
         {seat.userId && !isMine && (
           <button className={`${btn} text-destructive`} onClick={onReport}>
-            Report user
+            {t("reportUser")}
           </button>
         )}
-        {canManage && <button className={btn} onClick={onToggleLock}>{seat.isLocked ? "Unlock seat" : "Lock seat"}</button>}
-        <button className={btn} onClick={onClose}>Cancel</button>
+        {canManage && <button className={btn} onClick={onToggleLock}>{seat.isLocked ? t("unlockSeat") : t("lockSeat")}</button>}
+        <button className={btn} onClick={onClose}>{t("cancel")}</button>
       </div>
     </div>
   );
@@ -330,6 +334,7 @@ function GiftSheet({
   onError: (msg: string) => void;
 }) {
   const [gifts, setGifts] = useState<Gift[]>([]);
+  const { t } = useI18n();
   const [giftId, setGiftId] = useState<string | null>(null);
   const [receiverId, setReceiverId] = useState<string | null>(seats[0]?.userId ?? null);
   const [quantity, setQuantity] = useState(1);
@@ -361,10 +366,10 @@ function GiftSheet({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50" onClick={onClose}>
       <div className="grid w-full max-w-md gap-3 rounded-t-2xl bg-card p-4" onClick={(e) => e.stopPropagation()}>
-        <p className="text-sm font-semibold text-card-foreground">Send a gift</p>
+        <p className="text-sm font-semibold text-card-foreground">{t("sendAGift")}</p>
         {loadError && <p className="text-sm text-destructive">{loadError}</p>}
         {seats.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Someone needs to be on a seat to receive a gift.</p>
+          <p className="text-sm text-muted-foreground">{t("needSomeoneOnSeat")}</p>
         ) : (
           <select
             value={receiverId ?? ""}
@@ -373,7 +378,7 @@ function GiftSheet({
           >
             {seats.map((s) => (
               <option key={s.seatIndex} value={s.userId ?? ""}>
-                {s.user?.username ?? `Seat ${s.seatIndex + 1}`}
+                {s.user?.username ?? t("seatLabel", { n: s.seatIndex + 1 })}
               </option>
             ))}
           </select>
@@ -406,7 +411,7 @@ function GiftSheet({
           disabled={busy || !giftId || !receiverId || seats.length === 0}
           className="h-11 rounded-xl bg-primary font-semibold text-primary-foreground disabled:opacity-50"
         >
-          {busy ? "Sending..." : "Send"}
+          {busy ? t("sending") : t("send")}
         </button>
       </div>
     </div>

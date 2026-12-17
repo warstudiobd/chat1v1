@@ -1,16 +1,19 @@
 "use client";
 
 import { useSession } from "@/components/session";
+import { useI18n } from "@/components/i18n-provider";
+import { LOCALES, isLocale } from "@/lib/i18n";
 
 export default function MePage() {
   const { user, logout } = useSession();
+  const { t, locale, setLocale } = useI18n();
   if (!user) return null;
 
   const stats = [
-    { label: "Coins", value: user.coinBalance },
-    { label: "Diamonds", value: user.diamondBalance },
-    { label: "Wealth Lv", value: String(user.wealthLevel) },
-    { label: "Charm Lv", value: String(user.charmLevel) },
+    { label: t("coinsLabel"), value: user.coinBalance },
+    { label: t("diamondsLabel"), value: user.diamondBalance },
+    { label: t("wealthLevel"), value: String(user.wealthLevel) },
+    { label: t("charmLevel"), value: String(user.charmLevel) },
   ];
 
   return (
@@ -21,7 +24,7 @@ export default function MePage() {
         </div>
         <div>
           <h1 className="text-lg font-bold text-foreground">{user.username}</h1>
-          <p className="text-xs text-muted-foreground">ID {user.uid}</p>
+          <p className="text-xs text-muted-foreground">{t("idLabel", { uid: user.uid })}</p>
         </div>
       </div>
 
@@ -34,8 +37,26 @@ export default function MePage() {
         ))}
       </div>
 
+      <label className="mt-6 block text-sm text-muted-foreground" htmlFor="language">
+        {t("language")}
+      </label>
+      <select
+        id="language"
+        value={locale}
+        onChange={(e) => {
+          if (isLocale(e.target.value)) setLocale(e.target.value);
+        }}
+        className="mt-1 h-11 w-full rounded-xl border border-border bg-card px-3 text-foreground"
+      >
+        {LOCALES.map((l) => (
+          <option key={l.code} value={l.code}>
+            {l.name}
+          </option>
+        ))}
+      </select>
+
       <button onClick={logout} className="mt-8 h-11 w-full rounded-xl border border-border text-sm text-muted-foreground">
-        Log out
+        {t("logOut")}
       </button>
     </main>
   );

@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { api, errorMessage } from "@/lib/api";
+import { useI18n } from "@/components/i18n-provider";
+import { en } from "@/lib/i18n/en";
 
-const REASONS = ["Harassment", "Spam", "Inappropriate content", "Hate speech", "Other"];
+const REASON_KEYS = ["reasonHarassment", "reasonSpam", "reasonInappropriate", "reasonHate", "reasonOther"] as const;
 
 type Props = {
   targetUserId: string;
@@ -14,7 +16,8 @@ type Props = {
 
 /** Lets a user report another user. Reports are reviewed by Official and Main Admin staff. */
 export function ReportDialog({ targetUserId, targetName, roomId, onClose }: Props) {
-  const [reason, setReason] = useState(REASONS[0]);
+  const { t } = useI18n();
+  const [reason, setReason] = useState<string>(REASON_KEYS[0]);
   const [details, setDetails] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -25,7 +28,7 @@ export function ReportDialog({ targetUserId, targetName, roomId, onClose }: Prop
     setError(null);
     try {
       await api("/api/moderation/reports", {
-        body: { targetUserId, roomId, reason, details: details.trim() || undefined },
+        body: { targetUserId, roomId, reason: en[reason as keyof typeof en], details: details.trim() || undefined },
       });
       setDone(true);
     } catch (err) {
@@ -40,27 +43,27 @@ export function ReportDialog({ targetUserId, targetName, roomId, onClose }: Prop
       <div className="w-full max-w-md rounded-2xl bg-card p-5 text-card-foreground">
         {done ? (
           <>
-            <h2 className="text-lg font-semibold">Report sent</h2>
-            <p className="mt-2 text-sm text-muted-foreground">Thanks. Our team will review it.</p>
+            <h2 className="text-lg font-semibold">{t("reportSent")}</h2>
+            <p className="mt-2 text-sm text-muted-foreground">{t("reportThanks")}</p>
             <button onClick={onClose} className="mt-5 h-11 w-full rounded-xl bg-primary text-primary-foreground">
-              Done
+              {t("done")}
             </button>
           </>
         ) : (
           <>
-            <h2 className="text-lg font-semibold">Report {targetName}</h2>
-            <label className="mt-4 block text-sm text-muted-foreground" htmlFor="report-reason">Reason</label>
+            <h2 className="text-lg font-semibold">{t("reportTitle", { name: targetName })}</h2>
+            <label className="mt-4 block text-sm text-muted-foreground" htmlFor="report-reason">{t("reason")}</label>
             <select
               id="report-reason"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               className="mt-1 h-11 w-full rounded-xl border border-border bg-background px-3"
             >
-              {REASONS.map((r) => (
-                <option key={r}>{r}</option>
+              {REASON_KEYS.map((k) => (
+                <option key={k} value={k}>{t(k)}</option>
               ))}
             </select>
-            <label className="mt-4 block text-sm text-muted-foreground" htmlFor="report-details">Details (optional)</label>
+            <label className="mt-4 block text-sm text-muted-foreground" htmlFor="report-details">{t("details")}</label>
             <textarea
               id="report-details"
               value={details}
@@ -71,9 +74,9 @@ export function ReportDialog({ targetUserId, targetName, roomId, onClose }: Prop
             />
             {error && <p className="mt-3 text-sm text-destructive">{error}</p>}
             <div className="mt-5 flex gap-3">
-              <button onClick={onClose} className="h-11 flex-1 rounded-xl border border-border">Cancel</button>
+              <button onClick={onClose} className="h-11 flex-1 rounded-xl border border-border">{t("cancel")}</button>
               <button onClick={submit} disabled={busy} className="h-11 flex-1 rounded-xl bg-destructive text-white disabled:opacity-60">
-                {busy ? "Sending..." : "Submit"}
+                {busy ? t("sending") : t("submit")}
               </button>
             </div>
           </>

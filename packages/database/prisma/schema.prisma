@@ -44,6 +44,13 @@ enum StoreItemType {
   SVIP
 }
 
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
 enum TxType {
   GIFT
   COIN_TOPUP
@@ -75,6 +82,7 @@ model User {
   charmLevel      Int      @default(1) @map("charm_level")
   vipTier         Int      @default(0) @map("vip_tier")
   svipTier        Int      @default(0) @map("svip_tier")
+  coinOrders     CoinOrder[]
   agencyId        String?  @map("agency_id")
   agency          AdminAccount? @relation("AgencyHosts", fields: [agencyId], references: [id])
   isBanned        Boolean  @default(false) @map("is_banned")
@@ -296,4 +304,22 @@ model Ban {
   @@index([userId])
   @@index([deviceId])
   @@map("bans")
+}
+
+/// A real-money coin purchase. Coins are credited once, when the provider confirms payment.
+model CoinOrder {
+  id            String        @id @default(uuid())
+  userId        String        @map("user_id")
+  user          User          @relation(fields: [userId], references: [id])
+  packId        String        @map("pack_id")
+  usdCents      Int           @map("usd_cents")
+  coins         BigInt
+  provider      String
+  providerRef   String?       @unique @map("provider_ref")
+  status        PaymentStatus @default(PENDING)
+  createdAt     DateTime      @default(now()) @map("created_at")
+  paidAt        DateTime?     @map("paid_at")
+
+  @@index([userId])
+  @@map("coin_orders")
 }

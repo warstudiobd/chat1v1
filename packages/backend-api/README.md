@@ -77,3 +77,16 @@ Animation and image URLs must be `http(s)://` links or `/uploads/...` paths from
 - **Expiry cron:** `StoreService.expireEquipped()` exists but nothing schedules it yet.
 - **Admin endpoints for economy, users, and agencies:** only CMS admin routes exist.
 - **Hosting:** Socket.io needs a long-running server, so this can't run on Vercel serverless. Use Render, Railway, or Fly.io.
+
+## Coin purchases (payments)
+
+Coins cost 8,000 per USD. Packs are in `src/modules/payments/pricing.ts`.
+
+| Who | Endpoint | What it does |
+|---|---|---|
+| User | `GET /api/payments/coin-packs` | List packs (id, usdCents, coins). |
+| User | `POST /api/payments/orders` `{ packId }` | Create a pending order and return the provider checkout URL. Returns 503 until a provider is configured. |
+| User | `GET /api/payments/orders` | Own order history. |
+| Provider | `POST /api/payments/webhook/:provider` | Verified webhook. Credits coins once when the order is paid. Retries are safe. |
+
+Set `PAYMENT_PROVIDER` and `APP_PUBLIC_URL`, and implement the adapter in `src/modules/payments/providers.ts`. Coins are never credited from the browser.

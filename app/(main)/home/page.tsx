@@ -6,11 +6,13 @@ import { useRouter } from "next/navigation";
 import { Plus, Users, Mic } from "lucide-react";
 import { api, errorMessage } from "@/lib/api";
 import { useSession } from "@/components/session";
+import { useI18n } from "@/components/i18n-provider";
 import type { CmsConfig, CmsRow, RoomSummary } from "@/lib/types";
 
 const SEAT_OPTIONS = [8, 10, 12, 16];
 
 export default function HomePage() {
+  const { t } = useI18n();
   const { user } = useSession();
   const router = useRouter();
   const [cms, setCms] = useState<CmsConfig>({});
@@ -45,11 +47,11 @@ export default function HomePage() {
     <main className="pb-6">
       <header className="flex items-center justify-between px-4 pt-6">
         <div>
-          <p className="text-xs text-muted-foreground">Welcome back</p>
+          <p className="text-xs text-muted-foreground">{t("welcomeBack")}</p>
           <h1 className="text-lg font-bold text-foreground">{user?.username}</h1>
         </div>
         <div className="rounded-full bg-card px-3 py-1 text-sm text-foreground">
-          {user?.coinBalance} coins
+          {user?.coinBalance} {t("coins")}
         </div>
       </header>
 
@@ -64,19 +66,19 @@ export default function HomePage() {
       )}
 
       <nav className="mt-4 flex gap-2 overflow-x-auto px-4">
-        <TabButton active={tab === null} onClick={() => setTab(null)} label="All" />
+        <TabButton active={tab === null} onClick={() => setTab(null)} label={t("all")} />
         {tabs.map((t) => (
           <TabButton key={t.id} active={tab === t.id} onClick={() => setTab(t.id)} label={t.title} />
         ))}
       </nav>
 
       <div className="mt-4 flex items-center justify-between px-4">
-        <h2 className="text-base font-semibold text-foreground">Live rooms</h2>
+        <h2 className="text-base font-semibold text-foreground">{t("liveRooms")}</h2>
         <button
           onClick={() => setCreating((v) => !v)}
           className="flex items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-sm text-primary-foreground"
         >
-          <Plus className="h-4 w-4" /> Create
+          <Plus className="h-4 w-4" /> {t("create")}
         </button>
       </div>
 
@@ -100,7 +102,7 @@ export default function HomePage() {
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium text-card-foreground">{r.title}</p>
                 <p className="truncate text-xs text-muted-foreground">
-                  Host: {r.owner.username}
+                  {t("host")}: {r.owner.username}
                   {r.category ? ` · ${r.category.title}` : ""}
                 </p>
               </div>
@@ -112,7 +114,7 @@ export default function HomePage() {
           </li>
         ))}
         {rooms.length === 0 && !error && (
-          <li className="py-10 text-center text-sm text-muted-foreground">No rooms yet. Create one to start.</li>
+          <li className="py-10 text-center text-sm text-muted-foreground">{t("noRooms")}</li>
         )}
       </ul>
     </main>
@@ -141,6 +143,7 @@ function CreateRoomForm({
   onCreated: (id: string) => void;
   onError: (msg: string) => void;
 }) {
+  const { t } = useI18n();
   const [title, setTitle] = useState("");
   const [seatCount, setSeatCount] = useState(8);
   const [categoryId, setCategoryId] = useState("");
@@ -165,7 +168,7 @@ function CreateRoomForm({
       <input
         required
         maxLength={60}
-        placeholder="Room title"
+        placeholder={t("roomTitle")}
         value={title}
         onChange={(e) => setTitle(e.target.value)}
         className="h-11 rounded-xl border border-border bg-background px-3"
@@ -178,7 +181,7 @@ function CreateRoomForm({
         >
           {SEAT_OPTIONS.map((n) => (
             <option key={n} value={n}>
-              {n} seats
+              {t("seatsCount", { count: n })}
             </option>
           ))}
         </select>
@@ -187,7 +190,7 @@ function CreateRoomForm({
           onChange={(e) => setCategoryId(e.target.value)}
           className="h-11 rounded-xl border border-border bg-background px-3"
         >
-          <option value="">No tag</option>
+          <option value="">{t("noTag")}</option>
           {tags.map((t) => (
             <option key={t.id} value={t.id}>
               {t.title}
@@ -196,7 +199,7 @@ function CreateRoomForm({
         </select>
       </div>
       <button disabled={busy} className="h-11 rounded-xl bg-primary font-semibold text-primary-foreground disabled:opacity-60">
-        {busy ? "Creating..." : "Start room"}
+        {busy ? t("creating") : t("startRoom")}
       </button>
     </form>
   );

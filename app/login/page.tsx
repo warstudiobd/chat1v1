@@ -4,10 +4,12 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, errorMessage, setToken } from "@/lib/api";
 import type { User } from "@/lib/types";
+import { useI18n } from "@/components/i18n-provider";
 
 type AuthResponse = { token: string; user: User };
 
 export default function LoginPage() {
+  const { t } = useI18n();
   const router = useRouter();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [username, setUsername] = useState("");
@@ -53,8 +55,8 @@ export default function LoginPage() {
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 px-6">
       <div className="text-center">
-        <h1 className="text-2xl font-bold text-foreground">Lol : Voice Chat</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Join a voice room in seconds</p>
+        <h1 className="text-2xl font-bold text-foreground">{t("appName")}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{t("tagline")}</p>
       </div>
 
       <div className="grid grid-cols-2 rounded-xl bg-card p-1 text-sm">
@@ -65,7 +67,7 @@ export default function LoginPage() {
             onClick={() => setMode(m)}
             className={`h-10 rounded-lg ${mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
           >
-            {m === "login" ? "Log in" : "Sign up"}
+            {m === "login" ? t("login") : t("signUp")}
           </button>
         ))}
       </div>
@@ -74,7 +76,7 @@ export default function LoginPage() {
         <input
           required
           minLength={3}
-          placeholder="Username"
+          placeholder={t("username")}
           value={username}
           onChange={(e) => setUsername(e.target.value)}
           className="h-12 rounded-xl border border-border bg-card px-4"
@@ -83,7 +85,7 @@ export default function LoginPage() {
           required
           type="password"
           minLength={mode === "register" ? 8 : 1}
-          placeholder="Password"
+          placeholder={t("password")}
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           className="h-12 rounded-xl border border-border bg-card px-4"
@@ -91,7 +93,7 @@ export default function LoginPage() {
         {mode === "register" && (
           <input
             type="email"
-            placeholder="Email (optional)"
+            placeholder={t("emailOptional")}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             className="h-12 rounded-xl border border-border bg-card px-4"
@@ -99,12 +101,12 @@ export default function LoginPage() {
         )}
         {error && <p className="text-sm text-destructive">{error}</p>}
         <button disabled={busy} className="h-12 rounded-xl bg-primary font-semibold text-primary-foreground disabled:opacity-60">
-          {busy ? "Please wait..." : mode === "login" ? "Log in" : "Create account"}
+          {busy ? t("pleaseWait") : mode === "login" ? t("login") : t("createAccount")}
         </button>
       </form>
 
       <button onClick={guest} disabled={busy} className="h-12 rounded-xl border border-border text-sm text-muted-foreground disabled:opacity-60">
-        Continue as guest
+        {t("continueAsGuest")}
       </button>
     </main>
   );
