@@ -1,3 +1,4 @@
+import { detectAnimationType } from '../../common/animation';
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { RoomGateway } from '../../gateways/room.gateway';
@@ -70,7 +71,17 @@ export class GiftsService {
       isLucky: result.gift.isLucky,
       ledgerId: result.ledgerId,
     };
-    if (b.roomId) this.gateway.emitGift(b.roomId, payload);
+    if (b.roomId) {
+      this.gateway.emitGift(b.roomId, payload);
+      this.gateway.emitGiftAnimation(b.roomId, {
+        url: result.gift.animationUrl,
+        animationType: detectAnimationType(result.gift.animationUrl, result.gift.animationType),
+        senderId,
+        receiverId: b.receiverId,
+        giftName: result.gift.name,
+        combo: b.quantity,
+      });
+    }
     return payload;
   }
 }

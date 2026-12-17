@@ -45,6 +45,20 @@ Bans are checked on every authenticated request, on login and guest sign-in, and
 
 **Limits:** a socket that is already connected stays connected until it reconnects. Add a disconnect-on-ban event if you need instant removal.
 
+## Animations (SVGA and Lottie)
+
+Gifts and store items have `animationUrl` and `animationType` (`AUTO`, `SVGA`, or `LOTTIE`). `AUTO` detects the format from the file extension: `.svga` is SVGA, and `.json` or `.lottie` is Lottie.
+
+| Who | Endpoint | What it does |
+|---|---|---|
+| Official, Main Admin | `POST /api/admin/uploads/animation` | Multipart field `file`, max 10 MB. Accepts `.svga`, `.json`, `.lottie`, `.png`, `.webp`. Returns `{ url, detectedType }`. Files are stored under `UPLOAD_DIR/animations` (default `./uploads`) and served at `/uploads/animations/...`. |
+
+Socket event `room:play_animation` (namespace `/rooms`):
+- `kind: "GIFT"` on each gift send, with `url`, `animationType`, `giftName`, `senderId`, `receiverId`, and `combo`.
+- `kind: "ENTRY"` when a VIP or SVIP user, or a user with an equipped `ENTRY_EFFECT` item, joins a room.
+
+Local disk is ephemeral on most hosts. Move uploads to object storage before production.
+
 ## Not in this phase
 
 - **Agora tokens:** not yet implemented. Add `AGORA_APP_ID` and `AGORA_APP_CERTIFICATE`, then build the RTC token endpoint.

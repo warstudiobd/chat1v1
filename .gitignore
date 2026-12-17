@@ -5,3 +5,6 @@ next.js
 .env.local
 .env*.local
 *.tsbuildinfo
+
+# Uploaded animations and images (local dev)
+packages/backend-api/uploads/

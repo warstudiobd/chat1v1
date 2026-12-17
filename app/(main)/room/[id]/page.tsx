@@ -7,6 +7,9 @@ import { api, errorMessage } from "@/lib/api";
 import { useSession } from "@/components/session";
 import { ReportDialog } from "@/components/report-dialog";
 import { useRoomSocket } from "@/lib/room-socket";
+import { jobFromEvent } from "@/lib/animation";
+import { useAnimationQueue } from "@/lib/animation-queue";
+import { UnifiedAnimationStage } from "@/components/animations/unified-animation-stage";
 import type { Gift, RoomDetail, Seat } from "@/lib/types";
 
 type Notice = { id: number; text: string };
@@ -39,8 +42,16 @@ export default function RoomPage() {
     setTimeout(() => setNotices((prev) => prev.filter((n) => n.id !== nid)), 3500);
   };
 
+  const anim = useAnimationQueue();
+  const animDone = useCallback(() => anim.done(), [anim.done]);
+
   const { connected, viewers, messages, sendChat } = useRoomSocket({
     roomId: id,
+    onAnimation: (e) => {
+      const label = e.kind === "GIFT" ? e.giftName ?? "Gift" : `${e.username ?? "Someone"} joined`;
+      const job = jobFromEvent({ url: e.url, animationType: e.animationType, label });
+      if (job) anim.enqueue(job);
+    },
     // Seat events omit user details, so reload the full room instead.
     onSeats: () => loadRoom(),
     onGift: (g) => {
@@ -160,6 +171,8 @@ export default function RoomPage() {
         </div>
         <ChatInput onSend={sendChat} disabled={!connected} />
       </section>
+
+      <UnifiedAnimationStage job={anim.current} onDone={animDone} />
 
       {notices.length > 0 && (
         <div className="pointer-events-none fixed inset-x-0 top-24 z-40 flex flex-col items-center gap-2 px-4">

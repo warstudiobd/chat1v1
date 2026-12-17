@@ -12,6 +12,7 @@ import { Server, Socket } from 'socket.io';
 import { PrismaService } from '../prisma/prisma.service';
 import { verifyUser } from '../common/auth.guards';
 import { activeBan } from '../common/bans';
+import { detectAnimationType } from '../common/animation';
 
 /**
  * Realtime room events. Clients connect to namespace /rooms with handshake auth { token }.
@@ -46,6 +47,7 @@ export class RoomGateway implements OnGatewayConnection {
     const count = this.server.sockets.adapter.rooms.get(this.channel(room.id))?.size ?? 0;
     await this.prisma.room.update({ where: { id: room.id }, data: { viewerCount: count } });
     this.server.to(this.channel(room.id)).emit('room:viewers', { roomId: room.id, count });
+    await this.announceEntry(room.id, client.data.user?.sub);
     return { ok: true };
   }
 
@@ -69,6 +71,41 @@ export class RoomGateway implements OnGatewayConnection {
     return { ok: true };
   }
 
+  /**
+   * Plays an entry effect when a VIP/SVIP user joins, or when they have an equipped
+   * ENTRY_EFFECT item. Only sent to users who have something to show.
+   */
+  async announceEntry(roomId: string, userId?: string) {
+    if (!userId) return;
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, username: true, vipTier: true, svipTier: true },
+    });
+    if (!user) return;
+    const equipped = await this.prisma.userInventory.findFirst({
+      where: {
+        userId,
+        isEquipped: true,
+        item: { itemType: 'ENTRY_EFFECT' },
+        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+      },
+      include: { item: true },
+    });
+    const isVip = user.vipTier > 0 || user.svipTier > 0;
+    if (!isVip && !equipped) return;
+    const url = equipped?.item.animationUrl ?? null;
+    this.server.to(this.channel(roomId)).emit('room:play_animation', {
+      kind: 'ENTRY',
+      roomId,
+      userId: user.id,
+      username: user.username,
+      vipTier: user.vipTier,
+      svipTier: user.svipTier,
+      url,
+      animationType: detectAnimationType(url, equipped?.item.animationType),
+    });
+  }
+
   // Helpers used by services
   channel(roomId: string) {
     return `room:${roomId}`;
@@ -78,6 +115,10 @@ export class RoomGateway implements OnGatewayConnection {
   }
   emitGift(roomId: string, payload: unknown) {
     this.server.to(this.channel(roomId)).emit('gift:sent', payload);
+  }
+  /** Gift animation. Sent with the gift payload so clients can queue it. */
+  emitGiftAnimation(roomId: string, payload: { url: string | null; animationType: string | null; senderId: string; receiverId: string; giftName: string; combo: number }) {
+    this.server.to(this.channel(roomId)).emit('room:play_animation', { kind: 'GIFT', roomId, ...payload });
   }
   emitEntry(roomId: string, payload: unknown) {
     this.server.to(this.channel(roomId)).emit('entry:effect', payload);

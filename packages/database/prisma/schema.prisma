@@ -28,6 +28,12 @@ enum CmsSection {
   ROOM_TAG
 }
 
+enum AnimationType {
+  AUTO
+  SVGA
+  LOTTIE
+}
+
 enum StoreItemType {
   FRAME
   ENTRY_EFFECT
@@ -171,6 +177,7 @@ model StoreItem {
   durationDays  Int           @default(30) @map("duration_days")
   previewUrl    String?       @map("preview_url")
   animationUrl  String?       @map("animation_url")
+  animationType AnimationType @default(AUTO) @map("animation_type")
   tier          Int?
   isActive      Boolean       @default(true) @map("is_active")
   inventory     UserInventory[]
@@ -199,6 +206,7 @@ model Gift {
   diamondValue  Int           @map("diamond_value")
   iconUrl       String?       @map("icon_url")
   animationUrl  String?       @map("animation_url")
+  animationType AnimationType @default(AUTO) @map("animation_type")
   isLucky       Boolean       @default(false) @map("is_lucky")
   comboEnabled  Boolean       @default(true) @map("combo_enabled")
   isActive      Boolean       @default(true) @map("is_active")

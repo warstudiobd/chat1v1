@@ -13,10 +13,23 @@ type GiftEvent = {
   isLucky: boolean;
 };
 
+export type AnimationEvent = {
+  kind: "GIFT" | "ENTRY";
+  roomId: string;
+  url: string | null;
+  animationType: string | null;
+  giftName?: string;
+  username?: string;
+  senderId?: string;
+  receiverId?: string;
+  combo?: number;
+};
+
 type Options = {
   roomId: string;
   onSeats?: (seats: Seat[]) => void;
   onGift?: (gift: GiftEvent) => void;
+  onAnimation?: (event: AnimationEvent) => void;
 };
 
 /**
@@ -24,7 +37,7 @@ type Options = {
  * Socket.io needs a long-running server, so NEXT_PUBLIC_API_URL must point at the NestJS host.
  * Without it the socket connects to this origin, which cannot serve Socket.io on Vercel.
  */
-export function useRoomSocket({ roomId, onSeats, onGift }: Options) {
+export function useRoomSocket({ roomId, onSeats, onGift, onAnimation }: Options) {
   const [connected, setConnected] = useState(false);
   const [viewers, setViewers] = useState(0);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -33,8 +46,10 @@ export function useRoomSocket({ roomId, onSeats, onGift }: Options) {
   // Keep the latest callbacks without reconnecting when they change.
   const seatsCb = useRef(onSeats);
   const giftCb = useRef(onGift);
+  const animCb = useRef(onAnimation);
   seatsCb.current = onSeats;
   giftCb.current = onGift;
+  animCb.current = onAnimation;
 
   useEffect(() => {
     const base = API_URL || window.location.origin;
@@ -62,6 +77,9 @@ export function useRoomSocket({ roomId, onSeats, onGift }: Options) {
       if (p.roomId === roomId) seatsCb.current?.(p.seats);
     });
     socket.on("gift:sent", (p: GiftEvent) => giftCb.current?.(p));
+    socket.on("room:play_animation", (p: AnimationEvent) => {
+      if (p.roomId === roomId) animCb.current?.(p);
+    });
 
     return () => {
       socket.emit("room:leave", { roomId });
