@@ -1,0 +1,28 @@
+# Render Blueprint: API service and Postgres database for "Lol : Voice Chat".
+# In Render: New > Blueprint > pick this repo and branch.
+services:
+  - type: web
+    name: lol-voice-chat-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile.backend
+    dockerContext: .
+    plan: starter
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lol-voice-chat-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false   # set to your Vercel app URL, e.g. https://chat1v1-bet-8d8c.vercel.app
+      - key: APP_PUBLIC_URL
+        sync: false   # the public URL of this API service
+      - key: PAYMENT_PROVIDER
+        value: ""
+
+databases:
+  - name: lol-voice-chat-db
+    plan: basic-256mb

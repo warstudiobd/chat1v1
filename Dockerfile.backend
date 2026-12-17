@@ -1,0 +1,25 @@
+# Builds the NestJS API (packages/backend-api) with the shared Prisma schema.
+# Build context is the repository root.
+FROM node:22-slim
+
+WORKDIR /app
+
+# Shared database package first, so the generated Prisma client can be linked.
+COPY packages/database/package.json packages/database/package-lock.json ./packages/database/
+RUN cd packages/database && npm ci
+COPY packages/database ./packages/database
+RUN cd packages/database && npx prisma generate
+
+# API package. Its postinstall step links the generated client.
+COPY packages/backend-api/package.json packages/backend-api/package-lock.json ./packages/backend-api/
+RUN cd packages/backend-api && npm ci
+COPY packages/backend-api ./packages/backend-api
+RUN cd packages/backend-api && npm run build
+
+WORKDIR /app/packages/backend-api
+ENV NODE_ENV=production
+EXPOSE 4000
+
+# No migrations are committed yet, so push the schema on start.
+# This keeps the database in step with schema.prisma. Replace with `prisma migrate deploy` once migrations exist.
+CMD ["sh", "-c", "npx prisma db push --schema ../database/prisma/schema.prisma --skip-generate --accept-data-loss=false && node dist/main.js"]
