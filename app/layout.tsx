@@ -6,10 +6,10 @@ import { ServiceWorkerRegister } from "@/components/sw-register";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: "LotChat: Voice & Video Room",
+  title: "Lol : Voice Chat",
   description:
     "Join voice rooms, meet new people, send gifts, play games and build your community on LotChat by WarStudio Ltd.",
-  applicationName: "LotChat",
+  applicationName: "Lol : Voice Chat",
   authors: [{ name: "WarStudio Ltd" }],
   generator: "Next.js",
   keywords: [
@@ -25,20 +25,20 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "LotChat",
+    title: "Lol : Voice Chat",
     startupImage: "/icon-512.jpg",
   },
   openGraph: {
     type: "website",
     siteName: "LotChat",
-    title: "LotChat: Voice & Video Room",
+    title: "Lol : Voice Chat",
     description:
       "Join voice rooms, meet new people, send gifts, play games and build your community.",
     images: [{ url: "/icon-512.jpg", width: 512, height: 512 }],
   },
   twitter: {
     card: "summary",
-    title: "LotChat: Voice & Video Room",
+    title: "Lol : Voice Chat",
     description:
       "Join voice rooms, meet new people, send gifts, play games and build your community.",
     images: ["/icon-512.jpg"],

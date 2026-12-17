@@ -51,9 +51,6 @@ export function calculateLevel(xp: number): { level: number; progress: number } 
   return { level, progress: Math.min(progress, 100) };
 }
 
-// Gift list is now in lib/gifts.ts (120+ items)
-export { GIFTS as GIFT_LIST } from "@/lib/gifts";
-
 export const ROOM_CATEGORIES = [
   "All",
   "chat",
