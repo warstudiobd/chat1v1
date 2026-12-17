@@ -9,7 +9,10 @@ const nextConfig = {
   // This avoids CORS and keeps the backend address out of the client bundle.
   async rewrites() {
     if (!backendUrl) return [];
-    return [{ source: "/api/:path*", destination: `${backendUrl}/api/:path*` }];
+    return [
+      { source: "/api/:path*", destination: `${backendUrl}/api/:path*` },
+      { source: "/uploads/:path*", destination: `${backendUrl}/uploads/:path*` },
+    ];
   },
   async headers() {
     return [

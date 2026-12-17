@@ -59,6 +59,17 @@ Socket event `room:play_animation` (namespace `/rooms`):
 
 Local disk is ephemeral on most hosts. Move uploads to object storage before production.
 
+## Catalog (gifts and store items)
+
+Official and Main Admin can list, create, and update gifts and store items. Use `?includeInactive=true` to include hidden rows.
+
+| Endpoint | What it does |
+|---|---|
+| `GET /api/admin/catalog/gifts`, `POST`, `PATCH /:id` | Gifts: name, coinCost, diamondValue, iconUrl, animationUrl, animationType, isLucky, comboEnabled, isActive |
+| `GET /api/admin/catalog/store-items`, `POST`, `PATCH /:id` | Store items: name, itemType, priceCoins, durationDays, tier, previewUrl, animationUrl, animationType, isActive |
+
+Animation and image URLs must be `http(s)://` links or `/uploads/...` paths from the upload endpoint.
+
 ## Not in this phase
 
 - **Agora tokens:** not yet implemented. Add `AGORA_APP_ID` and `AGORA_APP_CERTIFICATE`, then build the RTC token endpoint.
