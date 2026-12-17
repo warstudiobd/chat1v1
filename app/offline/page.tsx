@@ -1,4 +1,5 @@
 import { WifiOff } from "lucide-react";
+import { OfflineRetryButton } from "@/components/offline-retry-button";
 
 export default function OfflinePage() {
   return (
@@ -14,12 +15,7 @@ export default function OfflinePage() {
           Please check your internet connection and try again.
         </p>
       </div>
-      <button
-        onClick={() => typeof window !== "undefined" && window.location.reload()}
-        className="h-12 rounded-xl gradient-primary px-8 text-sm font-semibold text-primary-foreground"
-      >
-        Retry
-      </button>
+      <OfflineRetryButton />
     </main>
   );
 }
