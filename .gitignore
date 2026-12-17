@@ -4,3 +4,4 @@ next.js
 .env
 .env.local
 .env*.local
+*.tsbuildinfo
