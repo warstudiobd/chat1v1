@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Headers, Post, Req, UseGuards } from '@nestjs/common';
 import { IsEmail, IsOptional, IsString, MinLength } from 'class-validator';
 import { AuthService } from './auth.service';
 import { UserAuthGuard } from '../../common/auth.guards';
@@ -20,18 +20,18 @@ export class AuthController {
   constructor(private auth: AuthService, private prisma: PrismaService) {}
 
   @Post('register')
-  register(@Body() b: RegisterDto) {
-    return this.auth.register(b.username, b.password, b.email);
+  register(@Body() b: RegisterDto, @Headers('x-device-id') deviceId?: string) {
+    return this.auth.register(b.username, b.password, b.email, deviceId);
   }
 
   @Post('login')
-  login(@Body() b: LoginDto) {
-    return this.auth.login(b.username, b.password);
+  login(@Body() b: LoginDto, @Headers('x-device-id') deviceId?: string) {
+    return this.auth.login(b.username, b.password, deviceId);
   }
 
   @Post('guest')
-  guest() {
-    return this.auth.guest();
+  guest(@Headers('x-device-id') deviceId?: string) {
+    return this.auth.guest(deviceId);
   }
 
   @Post('admin/login')

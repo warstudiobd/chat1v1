@@ -11,6 +11,7 @@ import {
 import { Server, Socket } from 'socket.io';
 import { PrismaService } from '../prisma/prisma.service';
 import { verifyUser } from '../common/auth.guards';
+import { activeBan } from '../common/bans';
 
 /**
  * Realtime room events. Clients connect to namespace /rooms with handshake auth { token }.
@@ -24,11 +25,14 @@ export class RoomGateway implements OnGatewayConnection {
 
   constructor(private jwt: JwtService, private prisma: PrismaService) {}
 
-  handleConnection(client: Socket) {
+  async handleConnection(client: Socket) {
     try {
       const token = (client.handshake.auth as any)?.token as string | undefined;
       if (!token) throw new Error('no token');
-      client.data.user = verifyUser(this.jwt, token);
+      const user = verifyUser(this.jwt, token);
+      const deviceId = (client.handshake.auth as any)?.deviceId as string | undefined;
+      if (await activeBan(this.prisma, user.sub, deviceId)) throw new Error('banned');
+      client.data.user = user;
     } catch {
       client.disconnect(true);
     }

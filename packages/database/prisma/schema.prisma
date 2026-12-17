@@ -72,8 +72,12 @@ model User {
   agencyId        String?  @map("agency_id")
   agency          AdminAccount? @relation("AgencyHosts", fields: [agencyId], references: [id])
   isBanned        Boolean  @default(false) @map("is_banned")
+  lastDeviceId    String?  @map("last_device_id")
   createdAt       DateTime @default(now()) @map("created_at")
 
+  reportsMade     Report[] @relation("ReportsMade")
+  reportsReceived Report[] @relation("ReportsReceived")
+  bans            Ban[]
   ownedRooms      Room[]   @relation("RoomOwner")
   seats           RoomSeat[]
   inventory       UserInventory[]
@@ -94,6 +98,7 @@ model AdminAccount {
   children        AdminAccount[] @relation("AdminTree")
   hostsManaged    User[]      @relation("AgencyHosts")
   payouts         AgencyPayout[]
+  bansIssued      Ban[]
   coinStock       BigInt      @default(0) @map("coin_stock")
   commissionRate  Decimal     @default(0) @map("commission_rate") @db.Decimal(5, 2)
   permissions     Json        @default("{}")
@@ -232,4 +237,55 @@ model AgencyPayout {
   status                PayoutStatus @default(PENDING)
 
   @@map("agency_payouts")
+}
+
+enum ReportStatus {
+  OPEN
+  ACTIONED
+  DISMISSED
+}
+
+enum BanScope {
+  ACCOUNT
+  DEVICE
+}
+
+/// A user-submitted report against another user. Reviewed by OFFICIAL or MAIN_ADMIN.
+model Report {
+  id             String       @id @default(uuid())
+  reporterId     String       @map("reporter_id")
+  reporter       User         @relation("ReportsMade", fields: [reporterId], references: [id])
+  targetUserId   String       @map("target_user_id")
+  targetUser     User         @relation("ReportsReceived", fields: [targetUserId], references: [id])
+  roomId         String?      @map("room_id")
+  reason         String
+  details        String?
+  status         ReportStatus @default(OPEN)
+  handledById    String?      @map("handled_by_id")
+  handledAt      DateTime?    @map("handled_at")
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  @@index([status, createdAt])
+  @@index([targetUserId])
+  @@map("reports")
+}
+
+/// Account or device ban. expiresAt null = permanent. liftedAt set = manually unbanned.
+model Ban {
+  id          String    @id @default(uuid())
+  scope       BanScope
+  userId      String?   @map("user_id")
+  user        User?     @relation(fields: [userId], references: [id])
+  deviceId    String?   @map("device_id")
+  reason      String
+  issuedById  String    @map("issued_by_id")
+  issuedBy    AdminAccount @relation(fields: [issuedById], references: [id])
+  expiresAt   DateTime? @map("expires_at")
+  liftedAt    DateTime? @map("lifted_at")
+  liftedById  String?   @map("lifted_by_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([deviceId])
+  @@map("bans")
 }

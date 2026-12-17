@@ -27,6 +27,24 @@ npm run dev
 Socket.io namespace `/rooms`, auth via `handshake.auth.token`. Events: `room:join`, `room:leave`, `room:chat`,
 and server-pushed `seat:update`, `gift:sent`, `entry:effect`, `room:viewers`.
 
+## Moderation (reports, bans, unbans)
+
+Clients send a stable device ID in the `x-device-id` header on every request, and in `handshake.auth.deviceId` for sockets. The server records it as the user's last device.
+
+| Who | Endpoint | What it does |
+|---|---|---|
+| Any user | `POST /api/moderation/reports` | Report another user (reason, optional details and room). One open report per reporter and target. |
+| Official, Main Admin | `GET /api/admin/moderation/reports?status=OPEN` | Review queue. |
+| Official, Main Admin | `POST /api/admin/moderation/reports/:id/action` | `DISMISS`, `BAN_ACCOUNT`, or `BAN_DEVICE`, with `durationHours` (1–8760) or `null` for permanent. |
+| Official, Main Admin | `POST /api/admin/moderation/bans` | Ban an account (`userId`) or a device (`deviceId`, or the user's last device). |
+| Official, Main Admin | `GET /api/admin/moderation/bans?active=true` | List bans. |
+| Official, Main Admin | `POST /api/admin/moderation/bans/:id/lift` | Lift one ban. |
+| Official, Main Admin | `POST /api/admin/moderation/users/:userId/unban` | Lift all active account bans for a user. |
+
+Bans are checked on every authenticated request, on login and guest sign-in, and on socket connect. Expired bans stop applying automatically. Account bans also keep `users.is_banned` in sync.
+
+**Limits:** a socket that is already connected stays connected until it reconnects. Add a disconnect-on-ban event if you need instant removal.
+
 ## Not in this phase
 
 - **Agora tokens:** not yet implemented. Add `AGORA_APP_ID` and `AGORA_APP_CERTIFICATE`, then build the RTC token endpoint.

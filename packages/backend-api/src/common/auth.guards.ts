@@ -8,6 +8,8 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
+import { PrismaService } from '../prisma/prisma.service';
+import { activeBan, banMessage } from './bans';
 import { AdminRoleName, JwtUserPayload, ROLES_KEY } from './roles';
 
 export const Roles = (...roles: AdminRoleName[]) => SetMetadata(ROLES_KEY, roles);
@@ -18,14 +20,30 @@ function bearer(req: any): string {
   return h.slice(7);
 }
 
-/** App users: kind must be 'user'. Admin tokens are rejected. */
+export function verifyUser(jwt: JwtService, token: string): JwtUserPayload {
+  let payload: JwtUserPayload;
+  try {
+    payload = jwt.verify<JwtUserPayload>(token, { secret: process.env.JWT_SECRET });
+  } catch {
+    throw new UnauthorizedException('Invalid token');
+  }
+  if (payload.kind !== 'user') throw new ForbiddenException('User token required');
+  return payload;
+}
+
+/** App users: valid user token, and not under an active account or device ban. */
 @Injectable()
 export class UserAuthGuard implements CanActivate {
-  constructor(private jwt: JwtService) {}
+  constructor(private jwt: JwtService, private prisma: PrismaService) {}
 
-  canActivate(ctx: ExecutionContext): boolean {
+  async canActivate(ctx: ExecutionContext): Promise<boolean> {
     const req = ctx.switchToHttp().getRequest();
-    req.user = verifyUser(this.jwt, bearer(req));
+    const payload = verifyUser(this.jwt, bearer(req));
+    const deviceId = req.headers?.['x-device-id'] as string | undefined;
+    const ban = await activeBan(this.prisma, payload.sub, deviceId);
+    if (ban) throw new ForbiddenException(banMessage(ban));
+    req.user = payload;
+    req.deviceId = deviceId;
     return true;
   }
 }
@@ -51,15 +69,4 @@ export class AdminAuthGuard implements CanActivate {
     req.user = payload;
     return true;
   }
-}
-
-export function verifyUser(jwt: JwtService, token: string): JwtUserPayload {
-  let payload: JwtUserPayload;
-  try {
-    payload = jwt.verify<JwtUserPayload>(token, { secret: process.env.JWT_SECRET });
-  } catch {
-    throw new UnauthorizedException('Invalid token');
-  }
-  if (payload.kind !== 'user') throw new ForbiddenException('User token required');
-  return payload;
 }
