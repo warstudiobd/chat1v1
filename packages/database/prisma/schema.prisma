@@ -1,0 +1,235 @@
+// Lol : Voice Chat - Phase 1 schema
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  MAIN_ADMIN
+  OFFICIAL
+  AGENCY
+  COIN_SELLER
+}
+
+enum AdminStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum CmsSection {
+  HOME_TAB
+  GIFT_CAT
+  STORE_CAT
+  BANNER
+  ROOM_TAG
+}
+
+enum StoreItemType {
+  FRAME
+  ENTRY_EFFECT
+  MIC_WAVE
+  BUBBLE
+  ROOM_THEME
+  VIP
+  SVIP
+}
+
+enum TxType {
+  GIFT
+  COIN_TOPUP
+  RESELLER_TRANSFER
+  DIAMOND_EXCHANGE
+  WITHDRAWAL
+  STORE_BUY
+}
+
+enum PayoutStatus {
+  PENDING
+  APPROVED
+  PAID
+}
+
+model User {
+  id              String   @id @default(uuid())
+  uid             String   @unique @db.VarChar(8)
+  username        String   @unique
+  phoneEmail      String?  @unique @map("phone_email")
+  passwordHash    String?  @map("password_hash")
+  avatarUrl       String?  @map("avatar_url")
+  gender          String?
+  countryCode     String?  @map("country_code")
+  bio             String?
+  coinBalance     BigInt   @default(0) @map("coin_balance")
+  diamondBalance  BigInt   @default(0) @map("diamond_balance")
+  wealthLevel     Int      @default(1) @map("wealth_level")
+  charmLevel      Int      @default(1) @map("charm_level")
+  vipTier         Int      @default(0) @map("vip_tier")
+  svipTier        Int      @default(0) @map("svip_tier")
+  agencyId        String?  @map("agency_id")
+  agency          AdminAccount? @relation("AgencyHosts", fields: [agencyId], references: [id])
+  isBanned        Boolean  @default(false) @map("is_banned")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  ownedRooms      Room[]   @relation("RoomOwner")
+  seats           RoomSeat[]
+  inventory       UserInventory[]
+  sentTx          Transaction[] @relation("TxSender")
+  receivedTx      Transaction[] @relation("TxReceiver")
+  hostedPayouts   AgencyPayout[] @relation("PayoutHost")
+
+  @@map("users")
+}
+
+model AdminAccount {
+  id              String      @id @default(uuid())
+  username        String      @unique
+  passwordHash    String      @map("password_hash")
+  role            AdminRole
+  parentId        String?     @map("parent_id")
+  parent          AdminAccount? @relation("AdminTree", fields: [parentId], references: [id])
+  children        AdminAccount[] @relation("AdminTree")
+  hostsManaged    User[]      @relation("AgencyHosts")
+  payouts         AgencyPayout[]
+  coinStock       BigInt      @default(0) @map("coin_stock")
+  commissionRate  Decimal     @default(0) @map("commission_rate") @db.Decimal(5, 2)
+  permissions     Json        @default("{}")
+  status          AdminStatus @default(ACTIVE)
+  createdAt       DateTime    @default(now()) @map("created_at")
+
+  @@map("admin_roles")
+}
+
+model DynamicConfig {
+  id          String      @id @default(uuid())
+  section     CmsSection
+  title       String
+  iconUrl     String?     @map("icon_url")
+  sortOrder   Int         @default(0) @map("sort_order")
+  isActive    Boolean     @default(true) @map("is_active")
+  metadata    Json        @default("{}")
+  rooms       Room[]
+  gifts       Gift[]
+  storeItems  StoreItem[]
+
+  @@index([section, sortOrder])
+  @@map("dynamic_config")
+}
+
+model Room {
+  id            String      @id @default(uuid())
+  roomUid       Int         @unique @default(autoincrement()) @map("room_uid")
+  ownerId       String      @map("owner_id")
+  owner         User        @relation("RoomOwner", fields: [ownerId], references: [id])
+  title         String
+  announcement  String?
+  coverUrl      String?     @map("cover_url")
+  categoryId    String?     @map("category_id")
+  category      DynamicConfig? @relation(fields: [categoryId], references: [id])
+  password      String?
+  seatCount     Int         @default(8) @map("seat_count")
+  themeUrl      String?     @map("theme_url")
+  isLive        Boolean     @default(false) @map("is_live")
+  isLocked      Boolean     @default(false) @map("is_locked")
+  viewerCount   Int         @default(0) @map("viewer_count")
+  seats         RoomSeat[]
+  transactions  Transaction[]
+  createdAt     DateTime    @default(now()) @map("created_at")
+
+  @@map("rooms")
+}
+
+model RoomSeat {
+  roomId        String  @map("room_id")
+  room          Room    @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  seatIndex     Int     @map("seat_index")
+  userId        String? @map("user_id")
+  user          User?   @relation(fields: [userId], references: [id])
+  isMuted       Boolean @default(false) @map("is_muted")
+  isLocked      Boolean @default(false) @map("is_locked")
+  micWaveColor  String? @map("mic_wave_color")
+
+  @@id([roomId, seatIndex])
+  @@map("room_seats")
+}
+
+model StoreItem {
+  id            String        @id @default(uuid())
+  categoryId    String?       @map("category_id")
+  category      DynamicConfig? @relation(fields: [categoryId], references: [id])
+  name          String
+  itemType      StoreItemType @map("item_type")
+  priceCoins    Int           @map("price_coins")
+  durationDays  Int           @default(30) @map("duration_days")
+  previewUrl    String?       @map("preview_url")
+  animationUrl  String?       @map("animation_url")
+  tier          Int?
+  isActive      Boolean       @default(true) @map("is_active")
+  inventory     UserInventory[]
+
+  @@map("store_items")
+}
+
+model UserInventory {
+  id          String    @id @default(uuid())
+  userId      String    @map("user_id")
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  itemId      String    @map("item_id")
+  item        StoreItem @relation(fields: [itemId], references: [id])
+  expiresAt   DateTime? @map("expires_at")
+  isEquipped  Boolean   @default(false) @map("is_equipped")
+
+  @@map("user_inventory")
+}
+
+model Gift {
+  id            String        @id @default(uuid())
+  categoryId    String?       @map("category_id")
+  category      DynamicConfig? @relation(fields: [categoryId], references: [id])
+  name          String
+  coinCost      Int           @map("coin_cost")
+  diamondValue  Int           @map("diamond_value")
+  iconUrl       String?       @map("icon_url")
+  animationUrl  String?       @map("animation_url")
+  isLucky       Boolean       @default(false) @map("is_lucky")
+  comboEnabled  Boolean       @default(true) @map("combo_enabled")
+  isActive      Boolean       @default(true) @map("is_active")
+
+  @@map("gifts")
+}
+
+model Transaction {
+  id              String   @id @default(uuid())
+  senderId        String?  @map("sender_id")
+  sender          User?    @relation("TxSender", fields: [senderId], references: [id])
+  receiverId      String?  @map("receiver_id")
+  receiver        User?    @relation("TxReceiver", fields: [receiverId], references: [id])
+  roomId          String?  @map("room_id")
+  room            Room?    @relation(fields: [roomId], references: [id])
+  txType          TxType   @map("tx_type")
+  coinsAmount     BigInt   @default(0) @map("coins_amount")
+  diamondsAmount  BigInt   @default(0) @map("diamonds_amount")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([senderId])
+  @@index([receiverId])
+  @@map("transactions")
+}
+
+model AgencyPayout {
+  id                    String       @id @default(uuid())
+  agencyId              String       @map("agency_id")
+  agency                AdminAccount @relation(fields: [agencyId], references: [id])
+  hostId                String       @map("host_id")
+  host                  User         @relation("PayoutHost", fields: [hostId], references: [id])
+  periodMonth           String       @map("period_month")
+  totalDiamonds         BigInt       @default(0) @map("total_diamonds")
+  hostSalaryUsd         Decimal      @default(0) @map("host_salary_usd") @db.Decimal(12, 2)
+  agencyCommissionUsd   Decimal      @default(0) @map("agency_commission_usd") @db.Decimal(12, 2)
+  status                PayoutStatus @default(PENDING)
+
+  @@map("agency_payouts")
+}
