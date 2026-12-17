@@ -5,7 +5,7 @@
   "start_url": "/home",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#ebe8fa",
+  "background_color": "#d9cdf1",
   "theme_color": "#6b3fd4",
   "categories": [
     "social",

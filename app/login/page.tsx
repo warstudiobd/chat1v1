@@ -63,11 +63,11 @@ export default function LoginPage() {
         <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-primary to-accent text-2xl font-bold text-primary-foreground shadow-lg">
           L
         </span>
-        <h1 className="mt-4 text-2xl font-semibold text-white drop-shadow-lg">{t("appName")}</h1>
-        <p className="mt-1 text-sm text-white/85 drop-shadow">{t("tagline")}</p>
+        <h1 className="mt-4 text-2xl font-semibold text-[hsl(46_100%_86%)] drop-shadow-lg">{t("appName")}</h1>
+        <p className="mt-1 text-sm text-[hsl(46_100%_86%)]/90 drop-shadow">{t("tagline")}</p>
       </div>
 
-      <div className="relative mt-8 rounded-[28px] border border-white/60 bg-card/80 p-5 shadow-xl backdrop-blur-md">
+      <div className="relative mt-8 rounded-[28px] border border-violet-300/70 bg-card/85 p-5 shadow-xl backdrop-blur-md">
         <div className="grid grid-cols-2 gap-1 rounded-full bg-background p-1 text-sm">
           {(["login", "register"] as const).map((m) => (
             <button
@@ -123,7 +123,7 @@ export default function LoginPage() {
       <button
         onClick={guest}
         disabled={busy}
-        className="relative mt-4 h-12 rounded-2xl border border-white/60 bg-card/70 text-sm font-medium text-muted-foreground backdrop-blur-md disabled:opacity-60"
+        className="relative mt-4 h-12 rounded-2xl border border-violet-300/70 bg-card/75 text-sm font-medium text-muted-foreground backdrop-blur-md disabled:opacity-60"
       >
         {t("continueAsGuest")}
       </button>
